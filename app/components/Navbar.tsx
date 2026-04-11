@@ -3,12 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-
-type NavbarProps = {
-  logo: string;
-  categories: string[];
-  featuredCount: number;
-};
+import { useProductStore } from "../store/useProductStore";
 
 type CategoryGroup = {
   title: string;
@@ -59,14 +54,21 @@ const collectionGroups = (categories: string[]): CategoryGroup[] => {
   ];
 };
 
-export default function Navbar({
-  logo,
-  categories,
-  featuredCount,
-}: NavbarProps) {
+export default function Navbar() {
+  const { logo, products } = useProductStore();
   const [isCollectionsOpen, setIsCollectionsOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+
+  // Extract unique categories and featured count from products
+  const categories = useMemo(() => {
+    const uniqueCategories = [...new Set(products.map(p => p.category))];
+    return uniqueCategories;
+  }, [products]);
+
+  const featuredCount = useMemo(() => {
+    return products.filter(p => p.isFeatured).length;
+  }, [products]);
 
   // true when nav is in its "light" state (scrolled or menu open)
   const isLight = isScrolled || isCollectionsOpen || isMobileMenuOpen;
