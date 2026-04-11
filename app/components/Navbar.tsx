@@ -2,12 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import { usePathname } from "next/navigation";
+import { useEffect, useMemo, useState, useCallback } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { useProductStore } from "../store/useProductStore";
 import { useAuth } from "../hooks/useAuth";
 import { useCartStore } from "../store/useCartStore";
+import { FaArrowRight } from "react-icons/fa6";
 import CartSheet from "./CartSheet";
 
 type CategoryGroup = {
@@ -19,39 +20,46 @@ function categoryLabel(c: string) {
   return c.charAt(0).toUpperCase() + c.slice(1);
 }
 
-const collectionGroups = (categories: string[]): CategoryGroup[] => [
-  {
-    title: "Signature Line",
-    items: categories.slice(0, 2).map((c) => ({
-      label: categoryLabel(c),
-      href: "#catalog",
-      note: "Festive statement pieces",
-    })),
-  },
-  {
-    title: "Daily Keepsakes",
-    items: categories.slice(2).map((c) => ({
-      label: categoryLabel(c),
-      href: "#catalog",
-      note: "Easy gifting and repeat wear",
-    })),
-  },
-  {
-    title: "Quick Links",
-    items: [
-      { label: "Hero Edit", href: "#home", note: "Start with the marquee look" },
-      { label: "Spotlight", href: "#spotlight", note: "View the selected product" },
-      { label: "Full Catalog", href: "#catalog", note: "Browse all available designs" },
-    ],
-  },
-];
+const collectionGroups = (categories: string[], isHome: boolean): CategoryGroup[] => {
+  const h = (hash: string) => isHome ? `#${hash}` : `/#${hash}`;
+  return [
+    {
+      title: "Signature Line",
+      items: categories.slice(0, 2).map((c) => ({
+        label: categoryLabel(c),
+        href: h("catalog"),
+        note: "Festive statement pieces",
+      })),
+    },
+    {
+      title: "Daily Keepsakes",
+      items: categories.slice(2).map((c) => ({
+        label: categoryLabel(c),
+        href: h("catalog"),
+        note: "Easy gifting and repeat wear",
+      })),
+    },
+    {
+      title: "Quick Links",
+      items: [
+        { label: "Hero Edit", href: h("home"), note: "Start with the marquee look" },
+        { label: "Spotlight", href: h("spotlight"), note: "View the selected product" },
+        { label: "Full Catalog", href: h("catalog"), note: "Browse all available designs" },
+      ],
+    },
+  ];
+};
 
 const NAV_LINKS = [
-  { name: "Collections", href: "#catalog" },
-  { name: "Featured", href: "#spotlight" },
-  { name: "Catalog", href: "/products" },
-  { name: "Story", href: "#story" },
+  { name: "Collections", hash: "catalog" },
+  { name: "Featured", hash: "spotlight" },
+  { name: "Catalog", hash: "catalog" },
+  { name: "Story", hash: "story" },
 ];
+
+/** Returns the correct href depending on whether we're already on the homepage */
+
+
 
 // ── Icons ──────────────────────────────────────────────────────────────────
 function CartIcon({ className }: { className?: string }) {
@@ -87,21 +95,52 @@ export default function Navbar() {
   const { isAuthenticated } = useAuth();
   const cartCount = useCartStore((s) => s.totalCount());
   const pathname = usePathname();
+  const router = useRouter();
   const isHome = pathname === "/";
   const [isCollectionsOpen, setIsCollectionsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const categories = useMemo(
     () => [...new Set(products.map((p) => p.category))],
     [products]
   );
 
-
   const [mounted, setMounted] = useState(false);
   useEffect(() => { setMounted(true); }, []);
+
+  // After navigating to "/" from another page, scroll to the stored hash
+  useEffect(() => {
+    if (!isHome) return;
+    const hash = sessionStorage.getItem("scrollTo");
+    if (!hash) return;
+    sessionStorage.removeItem("scrollTo");
+    // Wait for page content to render
+    const id = setTimeout(() => {
+      document.getElementById(hash)?.scrollIntoView({ behavior: "smooth" });
+    }, 120);
+    return () => clearTimeout(id);
+  }, [isHome]);
+
+  /** On homepage: smooth-scroll. On other pages: navigate then scroll. */
+  const handleHashClick = useCallback(
+    (e: React.MouseEvent, hash: string) => {
+      closeMenus();
+      if (isHome) {
+        e.preventDefault();
+        document.getElementById(hash)?.scrollIntoView({ behavior: "smooth" });
+      } else {
+        e.preventDefault();
+        sessionStorage.setItem("scrollTo", hash);
+        router.push("/");
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [isHome, router]
+  );
   const isScrolledAway = !isHome || isScrolled || isCollectionsOpen;
-  const groups = useMemo(() => collectionGroups(categories), [categories]);
+  const groups = useMemo(() => collectionGroups(categories, isHome), [categories, isHome]);
 
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 20);
@@ -125,6 +164,7 @@ export default function Navbar() {
 
   const closeMenus = () => {
     setIsCollectionsOpen(false);
+    setIsMobileMenuOpen(false);
   };
 
   // icons always solid white bg
@@ -153,9 +193,9 @@ export default function Navbar() {
 
           {/* Logo */}
           <Link
-            href={isHome ? "#home" : "/"}
+            href={isHome ? "/" : "/"}
             className="flex items-center gap-2.5 z-10"
-            onClick={closeMenus}
+            onClick={(e) => { closeMenus(); if (isHome) { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); } }}
           >
             <motion.div className="relative h-9 w-24 sm:h-10 sm:w-12">
               {logo ? (
@@ -183,8 +223,8 @@ export default function Navbar() {
           {/* Desktop centre pill */}
           
 
-          {/* Right — icons + CTA */}
-          <div className="flex items-center gap-2">
+          {/* Right — icons + CTA (desktop) */}
+          <div className="hidden md:flex items-center gap-2">
             <motion.div
             className="flex items-center gap-1 rounded-full px-2 py-1.5"
             animate={{
@@ -201,10 +241,13 @@ export default function Navbar() {
                 className="relative"
                 onMouseEnter={() => link.name === "Collections" && setIsCollectionsOpen(true)}
               >
-                <Link
-                  href={link.href}
-                  onClick={link.name !== "Collections" ? closeMenus : undefined}
-                  className="group flex items-center gap-1 rounded-full px-3.5 py-2 text-sm font-medium transition-all duration-200"
+                <a
+                  href={`#${link.hash}`}
+                  onClick={(e) => {
+                    if (link.name === "Collections") return;
+                    handleHashClick(e, link.hash);
+                  }}
+                  className="group flex items-center gap-1 rounded-full px-3.5 py-2 text-sm font-medium transition-all duration-200 cursor-pointer"
                 >
                   <motion.span
                     animate={{ color: isScrolledAway ? "var(--primary-dark-brown)" : "#ffffff" }}
@@ -223,7 +266,7 @@ export default function Navbar() {
                       <ChevronDown className="h-3 w-3" />
                     </motion.span>
                   )}
-                </Link>
+                </a>
               </div>
             ))}
           </motion.div>
@@ -283,31 +326,31 @@ export default function Navbar() {
               )}
             </motion.button>
 
-            {/* <motion.button
+            <motion.button
               type="button"
               aria-label="Toggle menu"
-              className={iconBtn(isLight) + " w-9! h-9!"}
+              className={iconBtn}
               onClick={() => setIsMobileMenuOpen((o) => !o)}
               whileTap={{ scale: 0.92 }}
             >
               <div className="flex h-3.5 w-4 flex-col justify-between">
                 <motion.span
-                  className="h-px w-full bg-current origin-center"
+                  className="h-px w-full bg-primary-dark origin-center"
                   animate={isMobileMenuOpen ? { rotate: 45, y: 6 } : { rotate: 0, y: 0 }}
                   transition={{ duration: 0.25 }}
                 />
                 <motion.span
-                  className="h-px w-full bg-current"
+                  className="h-px w-full bg-primary-dark"
                   animate={isMobileMenuOpen ? { opacity: 0, scaleX: 0 } : { opacity: 1, scaleX: 1 }}
                   transition={{ duration: 0.2 }}
                 />
                 <motion.span
-                  className="h-px w-full bg-current origin-center"
+                  className="h-px w-full bg-primary-dark origin-center"
                   animate={isMobileMenuOpen ? { rotate: -45, y: -6 } : { rotate: 0, y: 0 }}
                   transition={{ duration: 0.25 }}
                 />
               </div>
-            </motion.button> */}
+            </motion.button>
           </div>
         </div>
       </motion.nav>
@@ -342,11 +385,11 @@ export default function Navbar() {
                     </p>
                     <div className="flex flex-col gap-3">
                       {group.items.map((item) => (
-                        <Link
+                        <a
                           key={item.label}
                           href={item.href}
-                          onClick={closeMenus}
-                          className="group flex items-start justify-between gap-3 text-foreground"
+                          onClick={(e) => handleHashClick(e, item.href.replace(/^\/?#/, ""))}
+                          className="group flex items-start justify-between gap-3 text-foreground cursor-pointer"
                         >
                           <div>
                             <p className="display-font text-xl transition-colors group-hover:text-primary">
@@ -361,7 +404,7 @@ export default function Navbar() {
                           >
                             →
                           </motion.span>
-                        </Link>
+                        </a>
                       ))}
                     </div>
                   </motion.div>
@@ -384,17 +427,120 @@ export default function Navbar() {
                     Curated kundan chokers, layered necklaces, mangalsutras, and
                     embellished watches for gifting and celebration.
                   </p>
-                  <Link
+                  <a
                     href="#catalog"
-                    onClick={closeMenus}
-                    className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-primary/14 bg-white/70 px-4 py-2 text-xs font-semibold text-foreground transition-colors hover:text-primary"
+                    onClick={(e) => handleHashClick(e, "catalog")}
+                    className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-primary/14 bg-white/70 px-4 py-2 text-xs font-semibold text-foreground transition-colors hover:text-primary cursor-pointer"
                   >
                     View all designs <span aria-hidden>→</span>
-                  </Link>
+                  </a>
                 </motion.div>
               </div>
             </div>
           </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* ── Mobile menu ─────────────────────────────────────────────────── */}
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <>
+            {/* backdrop */}
+            <motion.div
+              className="fixed inset-0 z-30 bg-primary-dark/30 backdrop-blur-sm md:hidden"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={closeMenus}
+            />
+
+            {/* panel */}
+            <motion.div
+              className="fixed inset-x-0 top-0 z-40 md:hidden"
+              style={{ backgroundColor: "rgba(250,248,246,0.98)", backdropFilter: "blur(20px)" }}
+              initial={{ opacity: 0, y: -16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -16 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {/* top bar — logo + close */}
+              <div className="flex items-center justify-between px-5 py-3 border-b border-primary/8">
+                <Link href="/" onClick={closeMenus} className="flex items-center gap-2.5">
+                  <div className="relative h-9 w-24">
+                    {logo && <Image src={logo} alt="Roshni Creations" fill sizes="96px" className="object-contain object-left" />}
+                  </div>
+                </Link>
+                <button
+                  onClick={closeMenus}
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-primary/12 bg-white text-primary-dark"
+                  aria-label="Close menu"
+                >
+                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+
+              {/* nav links */}
+              <div className="px-5 py-6 space-y-1">
+                {NAV_LINKS.map((link, i) => (
+                  <motion.a
+                    key={link.name}
+                    href={`#${link.hash}`}
+                    onClick={(e) => handleHashClick(e, link.hash)}
+                    className="flex items-center justify-between py-3.5 border-b border-primary/6 cursor-pointer"
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: i * 0.05 + 0.05 }}
+                  >
+                    <span className="display-font text-2xl text-primary-dark">{link.name}</span>
+                    <span className="text-primary/40 text-lg">
+                      <FaArrowRight />
+                    </span>
+                  </motion.a>
+                ))}
+              </div>
+
+              {/* bottom actions */}
+              <motion.div
+                className="px-5 pb-8 pt-2 flex flex-col gap-3"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.25 }}
+              >
+                {isAuthenticated ? (
+                  <Link
+                    href="/profile"
+                    onClick={closeMenus}
+                    className="flex items-center gap-3 py-3 px-4 rounded-xl border border-primary/12 bg-white text-primary-dark text-sm font-medium"
+                  >
+                    <ProfileIcon className="h-4 w-4" />
+                    My Account
+                  </Link>
+                ) : (
+                  <Link
+                    href="/login"
+                    onClick={closeMenus}
+                    className="flex items-center justify-center gap-2 py-3 px-4 bg-primary-dark text-white text-sm font-bold tracking-widest"
+                  >
+                    SIGN IN
+                  </Link>
+                )}
+                <button
+                  onClick={() => { closeMenus(); setIsCartOpen(true); }}
+                  className="flex items-center gap-3 py-3 px-4 rounded-xl border border-primary/12 bg-white text-primary-dark text-sm font-medium"
+                >
+                  <CartIcon className="h-4 w-4" />
+                  Cart
+                  {mounted && cartCount > 0 && (
+                    <span className="ml-auto flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-white">
+                      {cartCount}
+                    </span>
+                  )}
+                </button>
+              </motion.div>
+            </motion.div>
+          </>
         )}
       </AnimatePresence>
 
