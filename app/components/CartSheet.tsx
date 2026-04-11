@@ -101,12 +101,14 @@ export default function CartSheet({ isOpen, onClose }: CartSheetProps) {
                       className="flex gap-4 bg-neutral-cream rounded-xl p-4 border border-neutral-gray"
                     >
                       <div className="relative h-24 w-24 flex-shrink-0 rounded-lg overflow-hidden">
-                        <Image
-                          src={item.image}
-                          alt={item.name}
-                          fill
-                          className="object-cover"
-                        />
+                        {item.image ? (
+                          <Image
+                            src={item.image}
+                            alt={item.name}
+                            fill
+                            className="object-cover"
+                          />
+                        ) : null}
                       </div>
                       <div className="flex-1 min-w-0">
                         <h3 className="font-serif text-primary-maroon mb-1 line-clamp-2">{item.name}</h3>

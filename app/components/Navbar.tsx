@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { useProductStore } from "../store/useProductStore";
 import { useAuth } from "../hooks/useAuth";
@@ -83,6 +84,8 @@ function ChevronDown({ className }: { className?: string }) {
 export default function Navbar() {
   const { logo, products } = useProductStore();
   const { isAuthenticated } = useAuth();
+  const pathname = usePathname();
+  const isHome = pathname === "/";
   const [isCollectionsOpen, setIsCollectionsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -97,8 +100,8 @@ export default function Navbar() {
     [products]
   );
 
-  // idle = transparent; scrolled = solid bg
-  const isScrolledAway = isScrolled || isCollectionsOpen;
+  // on home: transparent until scrolled; on other pages: always solid
+  const isScrolledAway = !isHome || isScrolled || isCollectionsOpen;
   const groups = useMemo(() => collectionGroups(categories), [categories]);
 
   useEffect(() => {
@@ -137,9 +140,15 @@ export default function Navbar() {
         <div className="relative flex w-full items-center justify-between px-5 py-3 lg:px-10">
 
           {/* Logo */}
-          <Link href="#home" className="flex items-center gap-2.5 z-10" onClick={closeMenus}>
+          <Link
+            href={isHome ? "#home" : "/"}
+            className="flex items-center gap-2.5 z-10"
+            onClick={closeMenus}
+          >
             <motion.div className="relative h-9 w-24 sm:h-10 sm:w-12">
-              <Image src={logo} alt="Roshni Creations" fill sizes="112px" className="object-contain object-left" />
+              {logo ? (
+                <Image src={logo} alt="Roshni Creations" fill sizes="112px" className="object-contain object-left" />
+              ) : null}
             </motion.div>
             <div className="hidden sm:block">
               <motion.p

@@ -1,5 +1,6 @@
 'use client';
 
+import { motion } from 'motion/react';
 import { useProducts } from '../hooks/useProducts';
 import { theme } from '../config/theme';
 
@@ -56,17 +57,6 @@ export default function HeroSection() {
         <p className="text-xl md:text-2xl lg:text-3xl text-neutral-light max-w-4xl mb-14 leading-relaxed font-light tracking-wide drop-shadow-[0_3px_15px_rgba(0,0,0,0.95)]">
           {theme.brand.tagline}
         </p>
-
-        {/* Enhanced CTA Buttons with Better Visibility */}
-        <div className="flex flex-col sm:flex-row gap-5 md:gap-7">
-          <button className="group relative bg-secondary-rose text-neutral-light px-10 md:px-12 py-5 rounded-xl hover:bg-secondary-peach transition-all duration-500 hover:scale-110 shadow-[0_8px_32px_rgba(0,0,0,0.6)] font-semibold text-lg overflow-hidden">
-            <span className="relative z-10 drop-shadow-lg">Shop Collection</span>
-            <div className="absolute inset-0 bg-linear-to-r from-secondary-peach to-secondary-rose opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-          </button>
-          <button className="group relative border-2 border-neutral-light text-neutral-light px-10 md:px-12 py-5 rounded-xl hover:bg-neutral-light hover:text-primary-maroon transition-all duration-500 hover:scale-110 shadow-[0_8px_32px_rgba(0,0,0,0.6)] font-semibold text-lg backdrop-blur-md bg-black/20">
-            <span className="relative z-10 drop-shadow-lg">Explore More</span>
-          </button>
-        </div>
       </div>
 
     
