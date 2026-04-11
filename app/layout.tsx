@@ -42,7 +42,7 @@ export default function RootLayout({
       lang="en"
       className={cn("h-full", "antialiased", manrope.variable, playfair.variable, cormorant.variable, "font-sans", geist.variable)}
     >
-      <body className="min-h-full flex flex-col overflow-x-hidden">
+      <body className="min-h-full flex flex-col overflow-x-hidden bg-neutral-cream">
         <Navbar />
         {children}
       </body>
