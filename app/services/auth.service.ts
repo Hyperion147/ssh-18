@@ -137,12 +137,16 @@ class AuthService {
   /**
    * Sign in with OAuth provider
    */
-  async signInWithProvider(provider: 'google' | 'facebook' | 'github'): Promise<void> {
+  async signInWithProvider(provider: 'google' | 'facebook'): Promise<void> {
     try {
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {
           redirectTo: `${window.location.origin}/auth/callback`,
+          queryParams: {
+            access_type: 'offline',
+            prompt: 'consent',
+          },
         },
       });
 

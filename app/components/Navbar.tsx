@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { useProductStore } from "../store/useProductStore";
+import { useAuth } from "../hooks/useAuth";
+import CartSheet from "./CartSheet";
 
 type CategoryGroup = {
   title: string;
@@ -80,9 +82,11 @@ function ChevronDown({ className }: { className?: string }) {
 // ── Component ──────────────────────────────────────────────────────────────
 export default function Navbar() {
   const { logo, products } = useProductStore();
+  const { isAuthenticated } = useAuth();
   const [isCollectionsOpen, setIsCollectionsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [cartCount] = useState(0);
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [cartCount] = useState(0); // placeholder — wire to real cart state later
 
   const categories = useMemo(
     () => [...new Set(products.map((p) => p.category))],
@@ -93,7 +97,8 @@ export default function Navbar() {
     [products]
   );
 
-  const isLight = isScrolled || isCollectionsOpen;
+  // idle = solid bg; scrolled = transparent
+  const isScrolledAway = isScrolled || isCollectionsOpen;
   const groups = useMemo(() => collectionGroups(categories), [categories]);
 
   useEffect(() => {
@@ -107,13 +112,9 @@ export default function Navbar() {
     setIsCollectionsOpen(false);
   };
 
-  // shared icon-button style
-  const iconBtn = (light: boolean) =>
-    `relative flex h-9 w-9 items-center justify-center rounded-full border transition-all duration-300 ${
-      light
-        ? "border-primary/12 bg-white/60 text-foreground hover:bg-white hover:border-primary/20"
-        : "border-white/20 bg-white/10 text-white hover:bg-white/20"
-    }`;
+  // icons always solid white bg
+  const iconBtn =
+    "relative flex h-9 w-9 items-center justify-center rounded-full border border-primary/12 bg-white text-foreground shadow-sm transition-all duration-200 hover:bg-neutral-light hover:border-primary/20 hover:shadow-md";
 
   return (
     <>
@@ -122,13 +123,13 @@ export default function Navbar() {
         className="fixed inset-x-0 top-0 z-50"
         onMouseLeave={() => setIsCollectionsOpen(false)}
       >
-        {/* animated backdrop */}
+        {/* animated backdrop — solid idle, transparent on scroll */}
         <motion.div
           className="absolute inset-0 border-b"
           animate={{
-            backgroundColor: isLight ? "rgba(250,248,246,0.94)" : "rgba(255,255,255,0.04)",
-            backdropFilter: isLight ? "blur(20px) saturate(1.6)" : "blur(10px)",
-            borderColor: isLight ? "rgba(92,46,46,0.1)" : "transparent",
+            backgroundColor: isScrolledAway ? "rgba(255,255,255,0)" : "rgba(250,248,246,1)",
+            backdropFilter: isScrolledAway ? "blur(0px)" : "blur(0px)",
+            borderColor: isScrolledAway ? "transparent" : "rgba(92,46,46,0.08)",
           }}
           transition={{ duration: 0.4, ease: "easeInOut" }}
         />
@@ -137,20 +138,20 @@ export default function Navbar() {
 
           {/* Logo */}
           <Link href="#home" className="flex items-center gap-2.5 z-10" onClick={closeMenus}>
-            <motion.div className="relative h-9 w-24 sm:h-10 sm:w-28">
+            <motion.div className="relative h-9 w-24 sm:h-10 sm:w-12">
               <Image src={logo} alt="Roshni Creations" fill sizes="112px" className="object-contain object-left" />
             </motion.div>
             <div className="hidden sm:block">
               <motion.p
                 className="display-font text-[15px] leading-none"
-                animate={{ color: isLight ? "var(--primary-dark-brown)" : "#ffffff" }}
+                animate={{ color: isScrolledAway ? "#ffffff" : "var(--primary-dark-brown)" }}
                 transition={{ duration: 0.35 }}
               >
                 Roshni Creations
               </motion.p>
               <motion.p
                 className="mt-0.5 text-[9px] uppercase tracking-[0.26em]"
-                animate={{ color: isLight ? "rgba(74,36,36,0.48)" : "rgba(255,255,255,0.5)" }}
+                animate={{ color: isScrolledAway ? "rgba(255,255,255,0.5)" : "rgba(74,36,36,0.48)" }}
                 transition={{ duration: 0.35 }}
               >
                 Jewelry house
@@ -166,9 +167,9 @@ export default function Navbar() {
             <motion.div
             className="flex items-center gap-1 rounded-full px-2 py-1.5"
             animate={{
-              backgroundColor: isLight ? "rgba(255,255,255,0.65)" : "rgba(255,255,255,0.08)",
-              boxShadow: isLight ? "0 2px 20px rgba(92,46,46,0.08), inset 0 1px 0 rgba(255,255,255,0.8)" : "none",
-              borderColor: isLight ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.15)",
+              backgroundColor: isScrolledAway ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.65)",
+              boxShadow: isScrolledAway ? "none" : "0 2px 20px rgba(92,46,46,0.08), inset 0 1px 0 rgba(255,255,255,0.8)",
+              borderColor: isScrolledAway ? "rgba(255,255,255,0.15)" : "rgba(255,255,255,0.6)",
             }}
             style={{ border: "1px solid transparent" }}
             transition={{ duration: 0.4, ease: "easeInOut" }}
@@ -185,7 +186,7 @@ export default function Navbar() {
                   className="group flex items-center gap-1 rounded-full px-3.5 py-2 text-sm font-medium transition-all duration-200"
                 >
                   <motion.span
-                    animate={{ color: isLight ? "var(--primary-dark-brown)" : "#ffffff" }}
+                    animate={{ color: isScrolledAway ? "#ffffff" : "var(--primary-dark-brown)" }}
                     transition={{ duration: 0.3 }}
                   >
                     {link.name}
@@ -193,7 +194,7 @@ export default function Navbar() {
                   {link.name === "Collections" && (
                     <motion.span
                       animate={{
-                        color: isLight ? "rgba(74,36,36,0.5)" : "rgba(255,255,255,0.5)",
+                        color: isScrolledAway ? "rgba(255,255,255,0.5)" : "rgba(74,36,36,0.5)",
                         rotate: isCollectionsOpen ? 180 : 0,
                       }}
                       transition={{ duration: 0.25 }}
@@ -206,21 +207,32 @@ export default function Navbar() {
             ))}
           </motion.div>
             {/* Profile */}
-            <motion.button
-              type="button"
-              aria-label="Account"
-              className={iconBtn(isLight)}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              <ProfileIcon className="h-4 w-4" />
-            </motion.button>
+            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+              {isAuthenticated ? (
+                <Link
+                  href="/profile"
+                  aria-label="Account"
+                  className={iconBtn}
+                >
+                  <ProfileIcon className="h-4 w-4" />
+                </Link>
+              ) : (
+                <Link
+                  href="/login"
+                  aria-label="Login"
+                  className={iconBtn}
+                >
+                  <ProfileIcon className="h-4 w-4" />
+                </Link>
+              )}
+            </motion.div>
 
             {/* Cart */}
             <motion.button
               type="button"
               aria-label="Cart"
-              className={iconBtn(isLight)}
+              className={iconBtn}
+              onClick={() => setIsCartOpen(true)}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >
@@ -231,6 +243,50 @@ export default function Navbar() {
                 </span>
               )}
             </motion.button>
+          </div>
+
+          {/* Mobile right — cart + hamburger */}
+          <div className="flex items-center gap-2 md:hidden">
+            <motion.button
+              type="button"
+              aria-label="Cart"
+              className={iconBtn}
+              onClick={() => setIsCartOpen(true)}
+              whileTap={{ scale: 0.92 }}
+            >
+              <CartIcon className="h-4 w-4" />
+              {cartCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-white">
+                  {cartCount}
+                </span>
+              )}
+            </motion.button>
+
+            {/* <motion.button
+              type="button"
+              aria-label="Toggle menu"
+              className={iconBtn(isLight) + " w-9! h-9!"}
+              onClick={() => setIsMobileMenuOpen((o) => !o)}
+              whileTap={{ scale: 0.92 }}
+            >
+              <div className="flex h-3.5 w-4 flex-col justify-between">
+                <motion.span
+                  className="h-px w-full bg-current origin-center"
+                  animate={isMobileMenuOpen ? { rotate: 45, y: 6 } : { rotate: 0, y: 0 }}
+                  transition={{ duration: 0.25 }}
+                />
+                <motion.span
+                  className="h-px w-full bg-current"
+                  animate={isMobileMenuOpen ? { opacity: 0, scaleX: 0 } : { opacity: 1, scaleX: 1 }}
+                  transition={{ duration: 0.2 }}
+                />
+                <motion.span
+                  className="h-px w-full bg-current origin-center"
+                  animate={isMobileMenuOpen ? { rotate: -45, y: -6 } : { rotate: 0, y: 0 }}
+                  transition={{ duration: 0.25 }}
+                />
+              </div>
+            </motion.button> */}
           </div>
         </div>
       </motion.nav>
@@ -320,6 +376,9 @@ export default function Navbar() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Cart Sheet */}
+      <CartSheet isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
     </>
   );
 }
