@@ -82,6 +82,8 @@ export const orders = pgTable("orders", {
   orderStatus: orderStatusEnum("order_status").default("pending").notNull(),
   paymentStatus: paymentStatusEnum("payment_status").default("unpaid").notNull(),
   shippingAddress: text("shipping_address").notNull(),
+  razorpayOrderId: varchar("razorpay_order_id", { length: 100 }),
+  razorpayPaymentId: varchar("razorpay_payment_id", { length: 100 }),
   createdAt: timestamp("created_at").defaultNow(),
 });
 

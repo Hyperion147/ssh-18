@@ -143,7 +143,7 @@ export default function CartSheet({ isOpen, onClose }: CartSheetProps) {
                 <Link
                   href="/checkout"
                   onClick={onClose}
-                  className="block w-full bg-primary-maroon text-neutral-light text-center py-3 rounded-lg hover:bg-primary-burgundy transition-all duration-300 hover:scale-105 shadow-md font-medium"
+                  className="block w-full bg-primary-maroon text-neutral-light text-center py-3 rounded-lg hover:bg-primary-burgundy/50 transition-all duration-300 shadow-md font-medium"
                 >
                   Proceed to Checkout
                 </Link>
