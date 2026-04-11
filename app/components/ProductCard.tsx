@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'motion/react';
 import type { Product } from '../store/useProductStore';
+import { useCartStore } from '../store/useCartStore';
 
 interface ProductCardProps {
   product: Product;
@@ -12,6 +13,7 @@ interface ProductCardProps {
 
 export default function ProductCard({ product }: ProductCardProps) {
   const [isHovered, setIsHovered] = useState(false);
+  const addItem = useCartStore((s) => s.addItem);
 
   // Show second image on hover, or first image if only one exists
   const displayImage = isHovered && product.images.length > 1 
@@ -86,7 +88,13 @@ export default function ProductCard({ product }: ProductCardProps) {
                 <button
                   onClick={(e) => {
                     e.preventDefault();
-                    console.log('Add to cart:', product.id);
+                    addItem({
+                      id: product.id,
+                      name: product.name,
+                      price: product.price,
+                      image: product.images[0] ?? '',
+                      category: product.category,
+                    });
                   }}
                   disabled={product.stock === 0}
                   className="w-full bg-white border border-primary-dark py-3 text-sm font-bold tracking-widest text-primary-dark hover:bg-primary-dark hover:text-white transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"

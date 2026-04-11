@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
 import { useProductStore } from "../store/useProductStore";
+import { FaArrowRightLong } from "react-icons/fa6";
 
 function CatalogCard({
   product,
@@ -10,7 +12,7 @@ function CatalogCard({
   hovered,
   setHovered,
 }: {
-  product: { name: string; category: string; price: number; images: string[] };
+  product: { name: string; category: string; images: string[] };
   index: number;
   hovered: number | null;
   setHovered: React.Dispatch<React.SetStateAction<number | null>>;
@@ -50,16 +52,6 @@ function CatalogCard({
         <h3 className="display-font text-xl text-foreground leading-snug">
           {product.name}
         </h3>
-        <motion.p
-          className="mt-1.5 text-base font-semibold text-primary"
-          animate={isHovered
-            ? { opacity: 1, y: 0 }
-            : { opacity: 0, y: 4 }
-          }
-          transition={{ duration: 0.25, ease: "easeOut" }}
-        >
-          ₹{product.price.toLocaleString()}
-        </motion.p>
       </div>
     </motion.div>
   );
@@ -95,7 +87,7 @@ export default function CatalogSection({
         </h2>
       </div>
 
-      {/* 4-card grid — full width, no rounding */}
+      {/* 4-card grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         {display.map((product, index) => (
           <CatalogCard
@@ -106,6 +98,23 @@ export default function CatalogSection({
             setHovered={setHovered}
           />
         ))}
+      </div>
+
+      {/* CTA */}
+      <div className="flex justify-center pt-4">
+        <Link
+          href="/products"
+          className="group flex items-center gap-3 text-sm font-medium text-foreground hover:text-primary transition-colors duration-200"
+        >
+          <span className="uppercase tracking-[0.2em] text-[11px]">View all catalog</span>
+          <motion.span
+            className="flex items-center justify-center w-8 h-8 rounded-full border border-primary/20 text-primary"
+            whileHover={{ x: 4 }}
+            transition={{ type: "spring", stiffness: 400, damping: 20 }}
+          >
+            <FaArrowRightLong />
+          </motion.span>
+        </Link>
       </div>
     </section>
   );
