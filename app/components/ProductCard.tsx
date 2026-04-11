@@ -46,7 +46,7 @@ export default function ProductCard({ product }: ProductCardProps) {
                 src={displayImage}
                 alt={product.name}
                 fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw, 33vw"
                 className="object-cover"
               />
             </motion.div>
@@ -55,8 +55,11 @@ export default function ProductCard({ product }: ProductCardProps) {
           {/* Badges - Minimal Boxy Style */}
           <div className="absolute top-3 left-3">
             {product.isFeatured && (
-              <div className="bg-primary-dark px-3 py-1.5 text-xs font-bold tracking-widest text-white">
-                FEATURED
+              <div className="flex opacity-0 group-hover:opacity-100 items-center gap-1.5 bg-[#5C2E2E] px-3 py-1.5 shadow-md">
+                <svg className="h-3 w-3 fill-[#C9A393]" viewBox="0 0 20 20">
+                  <path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z" />
+                </svg>
+                <span className="text-xs font-bold tracking-widest text-[#F5F1ED]">FEATURED</span>
               </div>
             )}
           </div>
