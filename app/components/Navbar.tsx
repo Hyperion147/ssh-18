@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { useProductStore } from "../store/useProductStore";
 import { useAuth } from "../hooks/useAuth";
+import { useCartStore } from "../store/useCartStore";
 import CartSheet from "./CartSheet";
 
 type CategoryGroup = {
@@ -84,12 +85,12 @@ function ChevronDown({ className }: { className?: string }) {
 export default function Navbar() {
   const { logo, products } = useProductStore();
   const { isAuthenticated } = useAuth();
+  const cartCount = useCartStore((s) => s.totalCount());
   const pathname = usePathname();
   const isHome = pathname === "/";
   const [isCollectionsOpen, setIsCollectionsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [cartCount] = useState(0); // placeholder — wire to real cart state later
 
   const categories = useMemo(
     () => [...new Set(products.map((p) => p.category))],

@@ -52,7 +52,7 @@ function CatalogCard({
           {product.name}
         </h3>
         <motion.p
-          className="mt-1 lg:mt-1.5 text-sm lg:text-base font-semibold text-primary"
+          className="mt-1.5 text-base font-semibold text-primary"
           animate={isHovered
             ? { opacity: 1, y: 0 }
             : { opacity: 0, y: 4 }
@@ -100,72 +100,26 @@ export default function CatalogSection({
   return (
     <section id="catalog" className="w-full">
       {/* section header */}
-      <div className="px-5 py-8 lg:py-14 lg:px-10">
-        <div className="flex items-end justify-between">
-          <div>
-            <p className="text-[9px] lg:text-[10px] uppercase tracking-[0.3em] text-neutral-dark/50 mb-2">
-              {subtitle}
-            </p>
-            <h2 className="display-font text-3xl lg:text-5xl text-primary-dark font-bold border-b-2 border-primary-dark inline-block pb-1">
-              {title}
-            </h2>
-          </div>
-          
-          {/* Mobile scroll arrows */}
-          <div className="flex lg:hidden items-center gap-2">
-            <button
-              onClick={scrollLeft}
-              aria-label="Scroll left"
-              className="p-2 text-neutral-dark/40 hover:text-primary-dark transition-colors"
-            >
-              <ChevronLeft className="w-6 h-6" strokeWidth={2} />
-            </button>
-            <button
-              onClick={scrollRight}
-              aria-label="Scroll right"
-              className="p-2 text-neutral-dark hover:text-primary-dark transition-colors"
-            >
-              <ChevronRight className="w-6 h-6" strokeWidth={2} />
-            </button>
-          </div>
-        </div>
+      <div className="px-5 py-14  lg:px-10">
+        <p className="text-[10px] uppercase tracking-[0.28em] text-primary/60 ml-2">
+          {subtitle}
+        </p>
+        <h2 className="display-font text-4xl md:text-5xl text-foreground">
+          {title}
+        </h2>
       </div>
 
-      {/* Horizontal scroll on mobile, grid on desktop */}
-      <div className="lg:grid lg:grid-cols-4 lg:gap-0">
-        {/* Mobile: Horizontal scroll */}
-        <div 
-          ref={scrollContainerRef}
-          className="flex lg:hidden overflow-x-auto gap-4 px-5 pb-6 snap-x snap-mandatory hide-scrollbar"
-          style={{
-            scrollbarWidth: 'none',
-            msOverflowStyle: 'none',
-          }}
-        >
-          {display.map((product, index) => (
-            <div key={product.name} className="flex-shrink-0 w-64 snap-start">
-              <CatalogCard
-                product={product}
-                index={index}
-                hovered={hovered}
-                setHovered={setHovered}
-              />
-            </div>
-          ))}
-        </div>
-        
-        {/* Desktop: Grid */}
-        <div className="hidden lg:contents">
-          {display.map((product, index) => (
-            <CatalogCard
-              key={product.name}
-              product={product}
-              index={index}
-              hovered={hovered}
-              setHovered={setHovered}
-            />
-          ))}
-        </div>
+      {/* 4-card grid — full width, no rounding */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+        {display.map((product, index) => (
+          <CatalogCard
+            key={product.name}
+            product={product}
+            index={index}
+            hovered={hovered}
+            setHovered={setHovered}
+          />
+        ))}
       </div>
     </section>
   );

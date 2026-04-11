@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'motion/react';
 import type { Product } from '../store/useProductStore';
+import { useCartStore } from '../store/useCartStore';
 
 interface ProductCardProps {
   product: Product;
@@ -12,6 +13,7 @@ interface ProductCardProps {
 
 export default function ProductCard({ product }: ProductCardProps) {
   const [isHovered, setIsHovered] = useState(false);
+  const addItem = useCartStore((s) => s.addItem);
 
   // Show second image on hover, or first image if only one exists
   const displayImage = isHovered && product.images.length > 1 
@@ -44,7 +46,7 @@ export default function ProductCard({ product }: ProductCardProps) {
                 src={displayImage}
                 alt={product.name}
                 fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw, 33vw"
                 className="object-cover"
               />
             </motion.div>
@@ -53,8 +55,11 @@ export default function ProductCard({ product }: ProductCardProps) {
           {/* Badges - Minimal Boxy Style */}
           <div className="absolute top-3 left-3">
             {product.isFeatured && (
-              <div className="bg-primary-dark px-3 py-1.5 text-xs font-bold tracking-widest text-white">
-                FEATURED
+              <div className="flex opacity-0 group-hover:opacity-100 items-center gap-1.5 bg-[#5C2E2E] px-3 py-1.5 shadow-md">
+                <svg className="h-3 w-3 fill-[#C9A393]" viewBox="0 0 20 20">
+                  <path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z" />
+                </svg>
+                <span className="text-xs font-bold tracking-widest text-[#F5F1ED]">FEATURED</span>
               </div>
             )}
           </div>
@@ -86,7 +91,13 @@ export default function ProductCard({ product }: ProductCardProps) {
                 <button
                   onClick={(e) => {
                     e.preventDefault();
-                    console.log('Add to cart:', product.id);
+                    addItem({
+                      id: product.id,
+                      name: product.name,
+                      price: product.price,
+                      image: product.images[0] ?? '',
+                      category: product.category,
+                    });
                   }}
                   disabled={product.stock === 0}
                   className="w-full bg-white border border-primary-dark py-3 text-sm font-bold tracking-widest text-primary-dark hover:bg-primary-dark hover:text-white transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"

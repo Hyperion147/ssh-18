@@ -3,15 +3,7 @@
 import { motion, AnimatePresence } from 'motion/react';
 import Image from 'next/image';
 import Link from 'next/link';
-
-interface CartItem {
-  id: string;
-  name: string;
-  price: number;
-  quantity: number;
-  image: string;
-  category: string;
-}
+import { useCartStore } from '../store/useCartStore';
 
 interface CartSheetProps {
   isOpen: boolean;
@@ -19,21 +11,10 @@ interface CartSheetProps {
 }
 
 export default function CartSheet({ isOpen, onClose }: CartSheetProps) {
-  // Placeholder cart items - replace with actual cart state
-  const cartItems: CartItem[] = [
-    {
-      id: '1',
-      name: 'Premium Kundan Choker',
-      price: 1800,
-      quantity: 1,
-      image: 'https://raw.githubusercontent.com/SatyawanPanchal/roshni_creations_assets_ssh01/main/assets/01/product-001-1.webp',
-      category: 'choker',
-    },
-  ];
+  const { items, removeItem, updateQuantity } = useCartStore();
 
-  const subtotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const shipping = 0; // Free shipping
-  const total = subtotal + shipping;
+  const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const total = subtotal;
 
   return (
     <AnimatePresence>
@@ -62,8 +43,8 @@ export default function CartSheet({ isOpen, onClose }: CartSheetProps) {
               <div>
                 <h2 className="text-2xl font-serif text-primary-maroon">Shopping Cart</h2>
                 <p className="text-sm text-primary-burgundy mt-0.5">
-                  {cartItems.length} {cartItems.length === 1 ? 'item' : 'items'}
-                </p>
+                {items.length} {items.length === 1 ? 'item' : 'items'}
+              </p>
               </div>
               <button
                 onClick={onClose}
@@ -78,7 +59,7 @@ export default function CartSheet({ isOpen, onClose }: CartSheetProps) {
 
             {/* Cart Items */}
             <div className="flex-1 overflow-y-auto px-6 py-4">
-              {cartItems.length === 0 ? (
+              {items.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-full text-center">
                   <svg className="h-16 w-16 text-neutral-gray mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
@@ -94,20 +75,15 @@ export default function CartSheet({ isOpen, onClose }: CartSheetProps) {
                 </div>
               ) : (
                 <div className="space-y-4">
-                  {cartItems.map((item) => (
+                  {items.map((item) => (
                     <motion.div
                       key={item.id}
                       layout
                       className="flex gap-4 bg-neutral-cream rounded-xl p-4 border border-neutral-gray"
                     >
-                      <div className="relative h-24 w-24 flex-shrink-0 rounded-lg overflow-hidden">
+                      <div className="relative h-24 w-24 shrink-0 rounded-lg overflow-hidden">
                         {item.image ? (
-                          <Image
-                            src={item.image}
-                            alt={item.name}
-                            fill
-                            className="object-cover"
-                          />
+                          <Image src={item.image} alt={item.name} fill className="object-cover" />
                         ) : null}
                       </div>
                       <div className="flex-1 min-w-0">
@@ -115,18 +91,25 @@ export default function CartSheet({ isOpen, onClose }: CartSheetProps) {
                         <p className="text-xs text-secondary-tan capitalize mb-2">{item.category}</p>
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <button className="h-7 w-7 flex items-center justify-center rounded border border-neutral-gray hover:bg-neutral-gray transition-colors">
+                            <button
+                              onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                              className="h-7 w-7 flex items-center justify-center rounded border border-neutral-gray hover:bg-neutral-gray transition-colors"
+                            >
                               <span className="text-primary-dark">−</span>
                             </button>
                             <span className="text-sm font-medium text-primary-dark w-8 text-center">{item.quantity}</span>
-                            <button className="h-7 w-7 flex items-center justify-center rounded border border-neutral-gray hover:bg-neutral-gray transition-colors">
+                            <button
+                              onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                              className="h-7 w-7 flex items-center justify-center rounded border border-neutral-gray hover:bg-neutral-gray transition-colors"
+                            >
                               <span className="text-primary-dark">+</span>
                             </button>
                           </div>
-                          <p className="text-lg font-bold text-primary-maroon">₹{item.price.toLocaleString()}</p>
+                          <p className="text-lg font-bold text-primary-maroon">₹{(item.price * item.quantity).toLocaleString()}</p>
                         </div>
                       </div>
                       <button
+                        onClick={() => removeItem(item.id)}
                         className="text-secondary-tan hover:text-primary-maroon transition-colors"
                         aria-label="Remove item"
                       >
@@ -141,7 +124,7 @@ export default function CartSheet({ isOpen, onClose }: CartSheetProps) {
             </div>
 
             {/* Footer */}
-            {cartItems.length > 0 && (
+            {items.length > 0 && (
               <div className="border-t border-neutral-gray px-6 py-4 bg-neutral-cream">
                 <div className="space-y-2 mb-4">
                   <div className="flex justify-between text-sm">

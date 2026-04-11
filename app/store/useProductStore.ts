@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { supabase } from '../lib/supabase';
 
 export interface Product {
   id: string;
@@ -30,33 +31,50 @@ export const useProductStore = create<ProductStore>((set) => ({
   logo: '',
   isLoading: false,
   error: null,
-  
+
   setProducts: (products) => set({ products }),
   setLogo: (logo) => set({ logo }),
   setLoading: (loading) => set({ isLoading: loading }),
   setError: (error) => set({ error }),
-  
+
   fetchProducts: async () => {
     set({ isLoading: true, error: null });
-    
+
     try {
-      const apiUrl = process.env.NEXT_PUBLIC_API || process.env.API;
-      
-      if (!apiUrl) {
-        throw new Error('API URL not configured');
-      }
-      
-      const response = await fetch(apiUrl);
-      
-      if (!response.ok) {
-        throw new Error(`Failed to fetch products: ${response.statusText}`);
-      }
-      
-      const data = await response.json();
-      
+      // Fetch products + their images in parallel with site config
+      const [{ data: rows, error: prodErr }, { data: images, error: imgErr }, { data: config, error: cfgErr }] =
+        await Promise.all([
+          supabase.from('products').select('*').order('created_at'),
+          supabase.from('product_images').select('*').order('position'),
+          supabase.from('site_config').select('value').eq('key', 'logo').single(),
+        ]);
+
+      if (prodErr) throw prodErr;
+      if (imgErr) throw imgErr;
+
+      // Group images by product_id
+      const imageMap = (images ?? []).reduce<Record<string, string[]>>((acc, img) => {
+        if (!acc[img.product_id]) acc[img.product_id] = [];
+        acc[img.product_id].push(img.url);
+        return acc;
+      }, {});
+
+      const products: Product[] = (rows ?? []).map((p) => ({
+        id: p.id,
+        name: p.name,
+        description: p.description ?? '',
+        price: Number(p.price),
+        category: p.category,
+        rating: Number(p.rating),
+        stock: p.stock,
+        isFeatured: p.is_featured,
+        createdAt: p.created_at,
+        images: imageMap[p.id] ?? [],
+      }));
+
       set({
-        products: data.products || [],
-        logo: data.logo || '',
+        products,
+        logo: config?.value ?? '',
         isLoading: false,
         error: null,
       });
