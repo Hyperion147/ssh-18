@@ -12,7 +12,7 @@ function CatalogCard({
   hovered,
   setHovered,
 }: {
-  product: { name: string; category: string; images: string[] };
+  product: { id: string; name: string; category: string; images: string[] };
   index: number;
   hovered: number | null;
   setHovered: React.Dispatch<React.SetStateAction<number | null>>;
@@ -21,39 +21,41 @@ function CatalogCard({
   const img = isHovered && product.images[1] ? product.images[1] : product.images[0];
 
   return (
-    <motion.div
-      onMouseEnter={() => setHovered(index)}
-      onMouseLeave={() => setHovered(null)}
-      className="flex flex-col cursor-pointer p-3 gap-4"
-    >
-      {/* image */}
-      <div className="relative w-full h-[580px] overflow-hidden rounded-none">
-        <AnimatePresence>
-          {img && (
-            <motion.img
-              key={img}
-              src={img}
-              alt={product.name}
-              className="absolute inset-0 w-full h-full rounded-none object-cover"
-              initial={{ opacity: 0, filter: "blur(1px)" }}
-              animate={{ opacity: 1, filter: "blur(0px)", scale: 1 }}
-              exit={{ opacity: 0, filter: "blur(1px)" }}
-              transition={{ duration: 0.45, ease: "easeOut", delay: 0.05 }}
-            />
-          )}
-        </AnimatePresence>
-      </div>
+    <Link href={`/products/${product.id}`}>
+      <motion.div
+        onMouseEnter={() => setHovered(index)}
+        onMouseLeave={() => setHovered(null)}
+        className="flex flex-col cursor-pointer p-3 gap-4"
+      >
+        {/* image */}
+        <div className="relative w-full h-[580px] overflow-hidden rounded-none">
+          <AnimatePresence>
+            {img && (
+              <motion.img
+                key={img}
+                src={img}
+                alt={product.name}
+                className="absolute inset-0 w-full h-full rounded-none object-cover"
+                initial={{ opacity: 0, filter: "blur(1px)" }}
+                animate={{ opacity: 1, filter: "blur(0px)", scale: 1 }}
+                exit={{ opacity: 0, filter: "blur(1px)" }}
+                transition={{ duration: 0.45, ease: "easeOut", delay: 0.05 }}
+              />
+            )}
+          </AnimatePresence>
+        </div>
 
-      {/* text below card */}
-      <div className="text-center px-2">
-        <p className="text-[10px] uppercase tracking-[0.28em] text-primary/50 mb-1">
-          {product.category}
-        </p>
-        <h3 className="display-font text-xl text-foreground leading-snug">
-          {product.name}
-        </h3>
-      </div>
-    </motion.div>
+        {/* text below card */}
+        <div className="text-center px-2">
+          <p className="text-[10px] uppercase tracking-[0.28em] text-primary/50 mb-1">
+            {product.category}
+          </p>
+          <h3 className="display-font text-xl text-foreground leading-snug">
+            {product.name}
+          </h3>
+        </div>
+      </motion.div>
+    </Link>
   );
 }
 
@@ -101,7 +103,7 @@ export default function CatalogSection({
       </div>
 
       {/* CTA */}
-      <div className="flex justify-center pt-4">
+      <div className="flex justify-center py-4">
         <Link
           href="/products"
           className="group flex items-center gap-3 text-sm font-medium text-foreground hover:text-primary transition-colors duration-200"

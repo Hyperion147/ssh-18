@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { motion } from "motion/react";
 import { useProductStore } from "../store/useProductStore";
 
@@ -8,19 +9,16 @@ function Panel({
   product,
   direction,
 }: {
-  product: { name: string; category: string; price: number; description: string; images: string[] };
+  product: { id: string; name: string; category: string; price: number; description: string; images: string[] };
   direction: "left" | "right";
 }) {
   const [hovered, setHovered] = useState(false);
 
-  // image slides toward its outer edge on hover
   const imageX = direction === "left" ? (hovered ? "-15%" : "0%") : (hovered ? "15%" : "0%");
-
-  // text column is on the inner edge (right side of left panel, left side of right panel)
   const isTextRight = direction === "left";
 
   const imageCol = (
-    <div className="relative flex-1 h-full overflow-hidden px-20 py-4 ">
+    <div className="relative flex-1 h-full overflow-hidden px-20 py-4">
       {product.images[0] && (
         <motion.img
           src={product.images[0]}
@@ -57,55 +55,95 @@ function Panel({
   );
 
   return (
-    <div
-      className="relative flex flex-1 h-full overflow-hidden cursor-pointer bg-background"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+    <Link href={`/products/${product.id}`} className="relative flex flex-1 h-full overflow-hidden cursor-pointer bg-background">
+      <div
+        className="relative flex w-full h-full"
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+      >
+        {isTextRight ? <>{imageCol}{textCol}</> : <>{textCol}{imageCol}</>}
+      </div>
+    </Link>
+  );
+}
+
+function MobileCard({
+  product,
+  index,
+}: {
+  product: { id: string; name: string; category: string; price: number; images: string[] };
+  index: number;
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.5, delay: index * 0.1 }}
     >
-      {isTextRight ? (
-        <>
-          {imageCol}
-          {textCol}
-        </>
-      ) : (
-        <>
-          {textCol}
-          {imageCol}
-        </>
-      )}
-    </div>
+      <Link href={`/products/${product.id}`} className="block group">
+        <div className="relative w-full aspect-3/4 overflow-hidden">
+          {product.images[0] && (
+            <motion.img
+              src={product.images[0]}
+              alt={product.name}
+              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+            />
+          )}
+        </div>
+        <div className="pt-4 pb-2 px-1">
+          <p className="text-[10px] uppercase tracking-[0.28em] text-primary/50 mb-1">
+            {product.category}
+          </p>
+          <h3 className="display-font text-xl text-foreground">{product.name}</h3>
+          <p className="mt-1 text-sm font-bold text-primary-dark">
+            ₹{product.price.toLocaleString("en-IN")}
+          </p>
+        </div>
+      </Link>
+    </motion.div>
   );
 }
 
 export default function DualImageSection() {
   const { products } = useProductStore();
-
   const picks = products.filter((p) => p.images[0]).slice(0, 2);
   if (picks.length < 2) return null;
 
   return (
-    <section className="w-full">
-      {/* Section Title */}
-      <div className=" mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <section className="w-full" id="spotlight">
+      {/* Header */}
+      <div className="px-5 py-14 lg:px-10">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
         >
-          <h2 className="display-font text-4xl md:text-5xl lg:text-6xl text-primary-dark mb-4">
+          <p className="text-[10px] uppercase tracking-[0.28em] text-primary/60 ml-2 mb-1">
+            Spotlight
+          </p>
+          <h2 className="display-font text-4xl md:text-5xl lg:text-6xl text-primary-dark">
             Featured Collection
           </h2>
-          <p className="text-neutral-dark/70 text-base md:text-lg max-w-2xl">
+          <p className="mt-2 text-neutral-dark/70 text-base max-w-2xl">
             Discover our handpicked selection of exquisite jewelry pieces
           </p>
         </motion.div>
       </div>
 
-      {/* Dual Image Panels */}
-      <div className="w-full flex h-[90vh]">
-        <Panel product={picks[0]} direction="left" />
-        <Panel product={picks[1]} direction="right" />
+      {/* Desktop — cinematic dual panel */}
+      <div className="hidden md:flex w-full h-[90vh]">
+        {picks.map((p, i) => (
+          <Panel key={p.id} product={p} direction={i === 0 ? "left" : "right"} />
+        ))}
+      </div>
+
+      {/* Mobile — stacked cards */}
+      <div className="grid grid-cols-2 gap-4 px-5 pb-10 md:hidden">
+        {picks.map((p, i) => (
+          <MobileCard key={p.id} product={p} index={i} />
+        ))}
       </div>
     </section>
   );
