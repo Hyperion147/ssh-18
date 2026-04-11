@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { useProductStore } from "../store/useProductStore";
+import { useAuth } from "../hooks/useAuth";
+import CartSheet from "./CartSheet";
 
 type CategoryGroup = {
   title: string;
@@ -80,9 +82,11 @@ function ChevronDown({ className }: { className?: string }) {
 // ── Component ──────────────────────────────────────────────────────────────
 export default function Navbar() {
   const { logo, products } = useProductStore();
+  const { isAuthenticated } = useAuth();
   const [isCollectionsOpen, setIsCollectionsOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isCartOpen, setIsCartOpen] = useState(false);
   const [cartCount] = useState(0); // placeholder — wire to real cart state later
 
   const categories = useMemo(
@@ -212,21 +216,32 @@ export default function Navbar() {
           {/* Desktop right — icons + CTA */}
           <div className="hidden md:flex items-center gap-2">
             {/* Profile */}
-            <motion.button
-              type="button"
-              aria-label="Account"
-              className={iconBtn(isLight)}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              <ProfileIcon className="h-4 w-4" />
-            </motion.button>
+            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+              {isAuthenticated ? (
+                <Link
+                  href="/profile"
+                  aria-label="Account"
+                  className={iconBtn(isLight)}
+                >
+                  <ProfileIcon className="h-4 w-4" />
+                </Link>
+              ) : (
+                <Link
+                  href="/login"
+                  aria-label="Login"
+                  className={iconBtn(isLight)}
+                >
+                  <ProfileIcon className="h-4 w-4" />
+                </Link>
+              )}
+            </motion.div>
 
             {/* Cart */}
             <motion.button
               type="button"
               aria-label="Cart"
               className={iconBtn(isLight)}
+              onClick={() => setIsCartOpen(true)}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
             >
@@ -259,6 +274,7 @@ export default function Navbar() {
               type="button"
               aria-label="Cart"
               className={iconBtn(isLight)}
+              onClick={() => setIsCartOpen(true)}
               whileTap={{ scale: 0.92 }}
             >
               <CartIcon className="h-4 w-4" />
@@ -326,13 +342,23 @@ export default function Navbar() {
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    aria-label="Account"
-                    className="flex h-9 w-9 items-center justify-center rounded-full border border-primary/12 bg-white/60 text-foreground"
-                  >
-                    <ProfileIcon className="h-4 w-4" />
-                  </button>
+                  {isAuthenticated ? (
+                    <Link
+                      href="/profile"
+                      aria-label="Account"
+                      className="flex h-9 w-9 items-center justify-center rounded-full border border-primary/12 bg-white/60 text-foreground"
+                    >
+                      <ProfileIcon className="h-4 w-4" />
+                    </Link>
+                  ) : (
+                    <Link
+                      href="/login"
+                      aria-label="Login"
+                      className="flex h-9 w-9 items-center justify-center rounded-full border border-primary/12 bg-white/60 text-foreground"
+                    >
+                      <ProfileIcon className="h-4 w-4" />
+                    </Link>
+                  )}
                   <button
                     type="button"
                     onClick={() => setIsCollectionsOpen((o) => !o)}
@@ -488,6 +514,9 @@ export default function Navbar() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Cart Sheet */}
+      <CartSheet isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
     </>
   );
 }
