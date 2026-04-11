@@ -164,10 +164,7 @@ body {
   min-height: 100vh;
   color: var(--primary-dark-brown);
   font-family: var(--font-manrope), sans-serif;
-  background:
-    radial-gradient(circle at top left, rgba(201, 163, 147, 0.28), transparent 28%),
-    radial-gradient(circle at top right, rgba(201, 163, 147, 0.2), transparent 24%),
-    linear-gradient(180deg, var(--neutral-light-cream) 0%, var(--neutral-warm-gray) 42%, var(--neutral-cream) 100%);
+  background: var(--neutral-cream);
 }
 
 body::before {
@@ -175,12 +172,7 @@ body::before {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.3) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.22) 1px, transparent 1px);
-  background-size: 72px 72px;
-  mask-image: radial-gradient(circle at center, black 35%, transparent 90%);
-  opacity: 0.3;
+  opacity: 0;
 }
 
 a {

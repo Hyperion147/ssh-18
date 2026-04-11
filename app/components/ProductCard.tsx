@@ -12,10 +12,6 @@ interface ProductCardProps {
 
 export default function ProductCard({ product }: ProductCardProps) {
   const [isHovered, setIsHovered] = useState(false);
-  const [selectedSize, setSelectedSize] = useState<string | null>(null);
-
-  // Mock sizes - you can make this dynamic based on product data
-  const sizes = ['XS', 'S', 'M', 'L', 'XL'];
 
   // Show second image on hover, or first image if only one exists
   const displayImage = isHovered && product.images.length > 1 
@@ -32,8 +28,8 @@ export default function ProductCard({ product }: ProductCardProps) {
       onMouseLeave={() => setIsHovered(false)}
     >
       <Link href={`/products/${product.id}`} className="block">
-        {/* Image Container with Enhanced Shadow */}
-        <div className="relative aspect-3/4 w-full overflow-hidden   bg-gradient-to-br from-neutral-gray/50 to-neutral-gray shadow-sm group-hover:shadow-2xl transition-shadow duration-500">
+        {/* Image Container - Boxy Design */}
+        <div className="relative aspect-3/4 w-full overflow-hidden bg-neutral-gray/30 border border-neutral-gray/20 group-hover:border-neutral-dark/30 transition-all duration-300">
           {/* Image with Smooth Transition */}
           <AnimatePresence mode="wait">
             <motion.div
@@ -54,107 +50,70 @@ export default function ProductCard({ product }: ProductCardProps) {
             </motion.div>
           </AnimatePresence>
 
-          {/* Gradient Overlay on Hover */}
-          <motion.div
-            className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: isHovered ? 1 : 0 }}
-            transition={{ duration: 0.3 }}
-          />
-
-          {/* Premium Badges */}
-          <div className="absolute top-5 left-5 flex flex-col gap-2">
+          {/* Badges - Minimal Boxy Style */}
+          <div className="absolute top-3 left-3">
             {product.isFeatured && (
-              <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.1 }}
-                className="rounded-full bg-gradient-to-r from-secondary-rose to-secondary-rose/80 backdrop-blur-md px-4 py-1.5 text-xs font-semibold tracking-wide text-white shadow-lg"
-              >
+              <div className="bg-primary-dark px-3 py-1.5 text-xs font-bold tracking-widest text-white">
                 FEATURED
-              </motion.div>
+              </div>
             )}
           </div>
 
-          {/* Stock Badge */}
-          <div className="absolute top-5 right-5">
+          <div className="absolute top-3 right-3">
             {product.stock < 5 && product.stock > 0 && (
-              <motion.div
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.1 }}
-                className="rounded-full bg-white border-2 border-accent-gold px-4 py-1.5 text-xs font-bold tracking-wide text-accent-gold shadow-xl backdrop-blur-sm"
-              >
+              <div className="bg-white border border-neutral-dark px-3 py-1.5 text-xs font-bold tracking-widest text-neutral-dark">
                 {product.stock} LEFT
-              </motion.div>
+              </div>
             )}
 
             {product.stock === 0 && (
-              <motion.div
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.1 }}
-                className="rounded-full bg-black/90 backdrop-blur-md px-4 py-1.5 text-xs font-bold tracking-wide text-white shadow-xl border border-white/20"
-              >
+              <div className="bg-neutral-dark px-3 py-1.5 text-xs font-bold tracking-widest text-white">
                 SOLD OUT
-              </motion.div>
+              </div>
             )}
           </div>
 
-          {/* Quick Add Button - Enhanced */}
+          {/* Quick Add Button - Minimal */}
           <AnimatePresence>
             {isHovered && (
               <motion.div
-                className="absolute inset-x-5 bottom-5"
-                initial={{ opacity: 0, y: 20 }}
+                className="absolute inset-x-4 bottom-4"
+                initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 20 }}
-                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                exit={{ opacity: 0, y: 10 }}
+                transition={{ duration: 0.2 }}
               >
                 <button
                   onClick={(e) => {
                     e.preventDefault();
-                    // Add to cart logic here
                     console.log('Add to cart:', product.id);
                   }}
                   disabled={product.stock === 0}
-                  className="group/btn relative w-full overflow-hidden bg-white py-4 text-sm font-bold tracking-wide text-primary-dark  transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+                  className="w-full bg-white border border-primary-dark py-3 text-sm font-bold tracking-widest text-primary-dark hover:bg-primary-dark hover:text-white transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <span className="relative z-10">
-                    {product.stock === 0 ? 'OUT OF STOCK' : 'ADD TO CART'}
-                  </span>
-                  {product.stock > 0 && (
-                    <motion.div
-                      className="absolute inset-0 bg-gradient-to-r from-primary-dark/5 to-secondary-rose/5"
-                      initial={{ x: '-100%' }}
-                      whileHover={{ x: '100%' }}
-                      transition={{ duration: 0.5 }}
-                    />
-                  )}
+                  {product.stock === 0 ? 'OUT OF STOCK' : 'ADD TO CART'}
                 </button>
               </motion.div>
             )}
           </AnimatePresence>
         </div>
 
-        {/* Product Info - Enhanced Typography */}
-        <div className="mt-6 space-y-3">
-          {/* Product Name */}
-          <h3 className="text-base font-semibold text-neutral-dark group-hover:text-primary-dark transition-colors duration-300 line-clamp-2 leading-snug tracking-tight">
+        {/* Product Info - Minimal Typography */}
+        <div className="mt-4 space-y-2">
+          <h3 className="text-sm font-semibold text-neutral-dark group-hover:text-primary-dark transition-colors line-clamp-2 tracking-wide uppercase">
             {product.name}
           </h3>
 
-          {/* Rating & Reviews */}
           {product.rating > 0 && (
             <div className="flex items-center gap-2">
               <div className="flex gap-0.5">
                 {[...Array(5)].map((_, i) => (
                   <svg
                     key={i}
-                    className={`h-4 w-4 transition-colors ${
+                    className={`h-3.5 w-3.5 ${
                       i < Math.floor(product.rating)
-                        ? 'text-accent-gold fill-accent-gold'
-                        : 'text-neutral-gray/40 fill-neutral-gray/40'
+                        ? 'text-neutral-dark fill-neutral-dark'
+                        : 'text-neutral-gray/30 fill-neutral-gray/30'
                     }`}
                     viewBox="0 0 20 20"
                   >
@@ -162,19 +121,15 @@ export default function ProductCard({ product }: ProductCardProps) {
                   </svg>
                 ))}
               </div>
-              <span className="text-sm font-medium text-neutral-dark/70">
+              <span className="text-xs font-medium text-neutral-dark/60">
                 {product.rating.toFixed(1)}
               </span>
             </div>
           )}
           
-          {/* Price - Premium Typography */}
-          <div className="flex items-baseline gap-2">
-            <p className="text-2xl font-bold text-primary-dark tracking-tight">
-              ₹{product.price.toLocaleString('en-IN')}
-            </p>
-            <span className="text-sm text-neutral-dark/50 font-medium">INR</span>
-          </div>
+          <p className="text-lg font-bold text-primary-dark tracking-tight">
+            ₹{product.price.toLocaleString('en-IN')}
+          </p>
         </div>
       </Link>
     </motion.div>

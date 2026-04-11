@@ -92,27 +92,27 @@ export default function ProductsPage() {
               <button
                 key={category}
                 onClick={() => setSelectedCategory(category)}
-                className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
+                className={`px-4 py-2 border text-xs font-bold tracking-widest transition-all duration-200 uppercase ${
                   selectedCategory === category
-                    ? 'bg-primary text-white shadow-md'
-                    : 'bg-white text-neutral-dark border border-neutral-gray/50 hover:border-primary/30'
+                    ? 'bg-primary-dark border-primary-dark text-white'
+                    : 'bg-white text-neutral-dark border-neutral-gray/30 hover:border-neutral-dark/40'
                 }`}
               >
-                {category.charAt(0).toUpperCase() + category.slice(1)}
+                {category}
               </button>
             ))}
           </div>
 
           {/* Sort Dropdown */}
           <div className="flex items-center gap-2">
-            <label htmlFor="sort" className="text-sm text-neutral-dark font-medium">
-              Sort by:
+            <label htmlFor="sort" className="text-xs text-neutral-dark font-bold tracking-wider uppercase">
+              Sort:
             </label>
             <select
               id="sort"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="px-4 py-2 rounded-lg border border-neutral-gray/50 bg-white text-neutral-dark text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
+              className="px-4 py-2 border border-neutral-gray/30 bg-white text-neutral-dark text-xs font-medium focus:outline-none focus:border-primary-dark uppercase tracking-wide"
             >
               <option value="featured">Featured</option>
               <option value="price-low">Price: Low to High</option>
