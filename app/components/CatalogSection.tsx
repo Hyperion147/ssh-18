@@ -57,23 +57,33 @@ function CatalogCard({
   );
 }
 
-export default function CatalogSection() {
+export default function CatalogSection({ 
+  title = "Catalog",
+  subtitle = "Our Collection",
+  startIndex = 0,
+  count = 4 
+}: {
+  title?: string;
+  subtitle?: string;
+  startIndex?: number;
+  count?: number;
+}) {
   const { products, isLoading } = useProductStore();
   const [hovered, setHovered] = useState<number | null>(null);
 
-  const display = products.slice(0, 4);
+  const display = products.slice(startIndex, startIndex + count);
 
   if (isLoading || display.length === 0) return null;
 
   return (
     <section id="catalog" className="w-full">
       {/* section header */}
-      <div className="px-5 py-14 text-center lg:px-10">
-        <p className="text-[10px] uppercase tracking-[0.28em] text-primary/60 mb-3">
-          Our Collection
+      <div className="px-5 py-14  lg:px-10">
+        <p className="text-[10px] uppercase tracking-[0.28em] text-primary/60 ml-2">
+          {subtitle}
         </p>
         <h2 className="display-font text-4xl md:text-5xl text-foreground">
-          Catalog
+          {title}
         </h2>
       </div>
 

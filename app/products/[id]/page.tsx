@@ -42,17 +42,17 @@ export default function ProductDetailPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-16">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16">
           {/* Left Column - Images Grid */}
-          <div className="space-y-4">
-            {/* Images Grid - 2x2 Layout */}
+          <div className="space-y-3">
+            {/* Images Grid - 2x2 Layout - Boxy */}
             <div className="grid grid-cols-2 gap-3">
               {product.images.map((image, index) => (
                 <motion.button
                   key={index}
                   onClick={() => setSelectedImage(index)}
-                  className={`relative aspect-[3/4] overflow-hidden rounded-2xl bg-neutral-gray/30 transition-all duration-300 ${
+                  className={`relative aspect-[3/4] overflow-hidden bg-neutral-gray/30 border-2 transition-all duration-200 ${
                     selectedImage === index
-                      ? 'ring-2 ring-primary-dark ring-offset-2 ring-offset-neutral-cream'
-                      : 'hover:ring-2 hover:ring-neutral-gray/50 hover:ring-offset-2 hover:ring-offset-neutral-cream'
+                      ? 'border-primary-dark'
+                      : 'border-neutral-gray/20 hover:border-neutral-dark/40'
                   }`}
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
@@ -72,7 +72,7 @@ export default function ProductDetailPage() {
               {product.images.length < 4 && [...Array(4 - product.images.length)].map((_, index) => (
                 <div
                   key={`empty-${index}`}
-                  className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-neutral-gray/20"
+                  className="relative aspect-[3/4] overflow-hidden bg-neutral-gray/10 border border-neutral-gray/20"
                 />
               ))}
             </div>

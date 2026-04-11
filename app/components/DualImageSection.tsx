@@ -20,7 +20,7 @@ function Panel({
   const isTextRight = direction === "left";
 
   const imageCol = (
-    <div className="relative flex-1 h-full overflow-hidden px-20 py-4 bg-background">
+    <div className="relative flex-1 h-full overflow-hidden px-20 py-4 ">
       {product.images[0] && (
         <motion.img
           src={product.images[0]}
@@ -84,9 +84,29 @@ export default function DualImageSection() {
   if (picks.length < 2) return null;
 
   return (
-    <section className="w-full flex h-[90vh]">
-      <Panel product={picks[0]} direction="left" />
-      <Panel product={picks[1]} direction="right" />
+    <section className="w-full">
+      {/* Section Title */}
+      <div className=" mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+        >
+          <h2 className="display-font text-4xl md:text-5xl lg:text-6xl text-primary-dark mb-4">
+            Featured Collection
+          </h2>
+          <p className="text-neutral-dark/70 text-base md:text-lg max-w-2xl">
+            Discover our handpicked selection of exquisite jewelry pieces
+          </p>
+        </motion.div>
+      </div>
+
+      {/* Dual Image Panels */}
+      <div className="w-full flex h-[90vh]">
+        <Panel product={picks[0]} direction="left" />
+        <Panel product={picks[1]} direction="right" />
+      </div>
     </section>
   );
 }

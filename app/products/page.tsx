@@ -99,13 +99,13 @@ export default function ProductsPage() {
               <button
                 key={category}
                 onClick={() => setSelectedCategory(category)}
-                className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
+                className={`px-4 py-2 border text-xs font-bold tracking-widest transition-all duration-200 uppercase ${
                   selectedCategory === category
-                    ? 'bg-primary text-white shadow-md'
-                    : 'bg-white text-neutral-dark border border-neutral-gray/50 hover:border-primary/30'
+                    ? 'bg-primary-dark border-primary-dark text-white'
+                    : 'bg-white text-neutral-dark border-neutral-gray/30 hover:border-neutral-dark/40'
                 }`}
               >
-                {category.charAt(0).toUpperCase() + category.slice(1)}
+                {category}
               </button>
             ))}
           </div>
