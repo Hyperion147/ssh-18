@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { useProductStore } from "../store/useProductStore";
 import { useAuth } from "../hooks/useAuth";
+import { useCartStore } from "../store/useCartStore";
 import CartSheet from "./CartSheet";
 
 type CategoryGroup = {
@@ -84,12 +85,12 @@ function ChevronDown({ className }: { className?: string }) {
 export default function Navbar() {
   const { logo, products } = useProductStore();
   const { isAuthenticated } = useAuth();
+  const cartCount = useCartStore((s) => s.totalCount());
   const pathname = usePathname();
   const isHome = pathname === "/";
   const [isCollectionsOpen, setIsCollectionsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [cartCount] = useState(0); // placeholder — wire to real cart state later
 
   const categories = useMemo(
     () => [...new Set(products.map((p) => p.category))],
@@ -100,7 +101,8 @@ export default function Navbar() {
     [products]
   );
 
-  // on home: transparent until scrolled; on other pages: always solid
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
   const isScrolledAway = !isHome || isScrolled || isCollectionsOpen;
   const groups = useMemo(() => collectionGroups(categories), [categories]);
 
@@ -113,7 +115,6 @@ export default function Navbar() {
 
   const closeMenus = () => {
     setIsCollectionsOpen(false);
-  
   };
 
   // icons always solid white bg
@@ -127,8 +128,16 @@ export default function Navbar() {
         className="fixed inset-x-0 top-0 z-50"
         onMouseLeave={() => setIsCollectionsOpen(false)}
       >
-        {/* Solid background */}
-        <div className="absolute inset-0 bg-neutral-light border-b border-neutral-gray/20" />
+        {/* animated backdrop — transparent idle, solid on scroll */}
+        <motion.div
+          className="absolute inset-0 border-b"
+          animate={{
+            backgroundColor: isScrolledAway ? "rgba(250,248,246,1)" : "rgba(255,255,255,0)",
+            backdropFilter: isScrolledAway ? "blur(12px)" : "blur(0px)",
+            borderColor: isScrolledAway ? "rgba(92,46,46,0.08)" : "transparent",
+          }}
+          transition={{ duration: 0.4, ease: "easeInOut" }}
+        />
 
         <div className="relative flex w-full items-center justify-between px-5 py-3 lg:px-10">
 
@@ -161,15 +170,19 @@ export default function Navbar() {
             </div>
           </Link>
 
-          {/* Desktop navigation - hidden on mobile */}
-          <motion.div
-            className="hidden md:flex items-center gap-1 px-2 py-1.5"
+          {/* Desktop centre pill */}
+          
+
+          {/* Right — icons + CTA */}
+          <div className="flex items-center gap-2">
+            <motion.div
+            className="flex items-center gap-1 rounded-full px-2 py-1.5"
             animate={{
               backgroundColor: isScrolledAway ? "rgba(255,255,255,0.65)" : "rgba(255,255,255,0.12)",
               boxShadow: isScrolledAway ? "0 2px 20px rgba(92,46,46,0.08), inset 0 1px 0 rgba(255,255,255,0.8)" : "none",
               borderColor: isScrolledAway ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.15)",
             }}
-            style={{ border: "1px solid transparent", borderRadius: "9999px" }}
+            style={{ border: "1px solid transparent" }}
             transition={{ duration: 0.4, ease: "easeInOut" }}
           >
             {NAV_LINKS.map((link) => (
@@ -204,9 +217,6 @@ export default function Navbar() {
               </div>
             ))}
           </motion.div>
-
-          {/* Desktop right icons */}
-          <div className="hidden md:flex items-center gap-2">
             {/* Profile */}
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
               {isAuthenticated ? (
@@ -238,7 +248,7 @@ export default function Navbar() {
               whileTap={{ scale: 0.95 }}
             >
               <CartIcon className="h-4 w-4" />
-              {cartCount > 0 && (
+              {mounted && cartCount > 0 && (
                 <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-white">
                   {cartCount}
                 </span>
@@ -246,6 +256,49 @@ export default function Navbar() {
             </motion.button>
           </div>
 
+          {/* Mobile right — cart + hamburger */}
+          <div className="flex items-center gap-2 md:hidden">
+            <motion.button
+              type="button"
+              aria-label="Cart"
+              className={iconBtn}
+              onClick={() => setIsCartOpen(true)}
+              whileTap={{ scale: 0.92 }}
+            >
+              <CartIcon className="h-4 w-4" />
+              {mounted && cartCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-white">
+                  {cartCount}
+                </span>
+              )}
+            </motion.button>
+
+            {/* <motion.button
+              type="button"
+              aria-label="Toggle menu"
+              className={iconBtn(isLight) + " w-9! h-9!"}
+              onClick={() => setIsMobileMenuOpen((o) => !o)}
+              whileTap={{ scale: 0.92 }}
+            >
+              <div className="flex h-3.5 w-4 flex-col justify-between">
+                <motion.span
+                  className="h-px w-full bg-current origin-center"
+                  animate={isMobileMenuOpen ? { rotate: 45, y: 6 } : { rotate: 0, y: 0 }}
+                  transition={{ duration: 0.25 }}
+                />
+                <motion.span
+                  className="h-px w-full bg-current"
+                  animate={isMobileMenuOpen ? { opacity: 0, scaleX: 0 } : { opacity: 1, scaleX: 1 }}
+                  transition={{ duration: 0.2 }}
+                />
+                <motion.span
+                  className="h-px w-full bg-current origin-center"
+                  animate={isMobileMenuOpen ? { rotate: -45, y: -6 } : { rotate: 0, y: 0 }}
+                  transition={{ duration: 0.25 }}
+                />
+              </div>
+            </motion.button> */}
+          </div>
         </div>
       </motion.nav>
 
