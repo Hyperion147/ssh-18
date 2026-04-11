@@ -1,10 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useProductStore } from "../store/useProductStore";
-import { FaArrowRightLong } from "react-icons/fa6";
 
 function CatalogCard({
   product,
@@ -12,7 +11,7 @@ function CatalogCard({
   hovered,
   setHovered,
 }: {
-  product: { name: string; category: string; images: string[] };
+  product: { name: string; category: string; price: number; images: string[] };
   index: number;
   hovered: number | null;
   setHovered: React.Dispatch<React.SetStateAction<number | null>>;
@@ -24,17 +23,17 @@ function CatalogCard({
     <motion.div
       onMouseEnter={() => setHovered(index)}
       onMouseLeave={() => setHovered(null)}
-      className="flex flex-col cursor-pointer p-3 gap-4"
+      className="flex flex-col cursor-pointer gap-3 lg:gap-4 lg:p-3"
     >
       {/* image */}
-      <div className="relative w-full h-[580px] overflow-hidden rounded-none">
+      <div className="relative w-full h-[420px] lg:h-[580px] overflow-hidden bg-neutral-gray/20">
         <AnimatePresence>
           {img && (
             <motion.img
               key={img}
               src={img}
               alt={product.name}
-              className="absolute inset-0 w-full h-full rounded-none object-cover"
+              className="absolute inset-0 w-full h-full object-cover"
               initial={{ opacity: 0, filter: "blur(1px)" }}
               animate={{ opacity: 1, filter: "blur(0px)", scale: 1 }}
               exit={{ opacity: 0, filter: "blur(1px)" }}
@@ -45,13 +44,23 @@ function CatalogCard({
       </div>
 
       {/* text below card */}
-      <div className="text-center px-2">
-        <p className="text-[10px] uppercase tracking-[0.28em] text-primary/50 mb-1">
+      <div className="text-left lg:text-center px-0 lg:px-2">
+        <p className="text-[9px] lg:text-[10px] uppercase tracking-[0.28em] text-primary/50 mb-1">
           {product.category}
         </p>
-        <h3 className="display-font text-xl text-foreground leading-snug">
+        <h3 className="display-font text-base lg:text-xl text-foreground leading-snug">
           {product.name}
         </h3>
+        <motion.p
+          className="mt-1.5 text-base font-semibold text-primary"
+          animate={isHovered
+            ? { opacity: 1, y: 0 }
+            : { opacity: 0, y: 4 }
+          }
+          transition={{ duration: 0.25, ease: "easeOut" }}
+        >
+          ₹{product.price.toLocaleString()}
+        </motion.p>
       </div>
     </motion.div>
   );
@@ -70,8 +79,21 @@ export default function CatalogSection({
 }) {
   const { products, isLoading } = useProductStore();
   const [hovered, setHovered] = useState<number | null>(null);
+  const scrollContainerRef = React.useRef<HTMLDivElement>(null);
 
   const display = products.slice(startIndex, startIndex + count);
+
+  const scrollLeft = () => {
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollBy({ left: -280, behavior: 'smooth' });
+    }
+  };
+
+  const scrollRight = () => {
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollBy({ left: 280, behavior: 'smooth' });
+    }
+  };
 
   if (isLoading || display.length === 0) return null;
 
@@ -87,7 +109,7 @@ export default function CatalogSection({
         </h2>
       </div>
 
-      {/* 4-card grid */}
+      {/* 4-card grid — full width, no rounding */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         {display.map((product, index) => (
           <CatalogCard
@@ -98,23 +120,6 @@ export default function CatalogSection({
             setHovered={setHovered}
           />
         ))}
-      </div>
-
-      {/* CTA */}
-      <div className="flex justify-center pt-4">
-        <Link
-          href="/products"
-          className="group flex items-center gap-3 text-sm font-medium text-foreground hover:text-primary transition-colors duration-200"
-        >
-          <span className="uppercase tracking-[0.2em] text-[11px]">View all catalog</span>
-          <motion.span
-            className="flex items-center justify-center w-8 h-8 rounded-full border border-primary/20 text-primary"
-            whileHover={{ x: 4 }}
-            transition={{ type: "spring", stiffness: 400, damping: 20 }}
-          >
-            <FaArrowRightLong />
-          </motion.span>
-        </Link>
       </div>
     </section>
   );

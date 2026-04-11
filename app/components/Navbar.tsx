@@ -101,7 +101,8 @@ export default function Navbar() {
     [products]
   );
 
-  // on home: transparent until scrolled; on other pages: always solid
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
   const isScrolledAway = !isHome || isScrolled || isCollectionsOpen;
   const groups = useMemo(() => collectionGroups(categories), [categories]);
 
@@ -247,7 +248,7 @@ export default function Navbar() {
               whileTap={{ scale: 0.95 }}
             >
               <CartIcon className="h-4 w-4" />
-              {cartCount > 0 && (
+              {mounted && cartCount > 0 && (
                 <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-white">
                   {cartCount}
                 </span>
@@ -265,7 +266,7 @@ export default function Navbar() {
               whileTap={{ scale: 0.92 }}
             >
               <CartIcon className="h-4 w-4" />
-              {cartCount > 0 && (
+              {mounted && cartCount > 0 && (
                 <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-white">
                   {cartCount}
                 </span>
