@@ -97,7 +97,7 @@ export default function Navbar() {
     [products]
   );
 
-  // idle = solid bg; scrolled = transparent
+  // idle = transparent; scrolled = solid bg
   const isScrolledAway = isScrolled || isCollectionsOpen;
   const groups = useMemo(() => collectionGroups(categories), [categories]);
 
@@ -123,13 +123,13 @@ export default function Navbar() {
         className="fixed inset-x-0 top-0 z-50"
         onMouseLeave={() => setIsCollectionsOpen(false)}
       >
-        {/* animated backdrop — solid idle, transparent on scroll */}
+        {/* animated backdrop — transparent idle, solid on scroll */}
         <motion.div
           className="absolute inset-0 border-b"
           animate={{
-            backgroundColor: isScrolledAway ? "rgba(255,255,255,0)" : "rgba(250,248,246,1)",
-            backdropFilter: isScrolledAway ? "blur(0px)" : "blur(0px)",
-            borderColor: isScrolledAway ? "transparent" : "rgba(92,46,46,0.08)",
+            backgroundColor: isScrolledAway ? "rgba(250,248,246,1)" : "rgba(255,255,255,0)",
+            backdropFilter: isScrolledAway ? "blur(12px)" : "blur(0px)",
+            borderColor: isScrolledAway ? "rgba(92,46,46,0.08)" : "transparent",
           }}
           transition={{ duration: 0.4, ease: "easeInOut" }}
         />
@@ -144,14 +144,14 @@ export default function Navbar() {
             <div className="hidden sm:block">
               <motion.p
                 className="display-font text-[15px] leading-none"
-                animate={{ color: isScrolledAway ? "#ffffff" : "var(--primary-dark-brown)" }}
+                animate={{ color: isScrolledAway ? "var(--primary-dark-brown)" : "#ffffff" }}
                 transition={{ duration: 0.35 }}
               >
                 Roshni Creations
               </motion.p>
               <motion.p
                 className="mt-0.5 text-[9px] uppercase tracking-[0.26em]"
-                animate={{ color: isScrolledAway ? "rgba(255,255,255,0.5)" : "rgba(74,36,36,0.48)" }}
+                animate={{ color: isScrolledAway ? "rgba(74,36,36,0.48)" : "rgba(255,255,255,0.7)" }}
                 transition={{ duration: 0.35 }}
               >
                 Jewelry house
@@ -167,9 +167,9 @@ export default function Navbar() {
             <motion.div
             className="flex items-center gap-1 rounded-full px-2 py-1.5"
             animate={{
-              backgroundColor: isScrolledAway ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.65)",
-              boxShadow: isScrolledAway ? "none" : "0 2px 20px rgba(92,46,46,0.08), inset 0 1px 0 rgba(255,255,255,0.8)",
-              borderColor: isScrolledAway ? "rgba(255,255,255,0.15)" : "rgba(255,255,255,0.6)",
+              backgroundColor: isScrolledAway ? "rgba(255,255,255,0.65)" : "rgba(255,255,255,0.12)",
+              boxShadow: isScrolledAway ? "0 2px 20px rgba(92,46,46,0.08), inset 0 1px 0 rgba(255,255,255,0.8)" : "none",
+              borderColor: isScrolledAway ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.15)",
             }}
             style={{ border: "1px solid transparent" }}
             transition={{ duration: 0.4, ease: "easeInOut" }}
@@ -186,7 +186,7 @@ export default function Navbar() {
                   className="group flex items-center gap-1 rounded-full px-3.5 py-2 text-sm font-medium transition-all duration-200"
                 >
                   <motion.span
-                    animate={{ color: isScrolledAway ? "#ffffff" : "var(--primary-dark-brown)" }}
+                    animate={{ color: isScrolledAway ? "var(--primary-dark-brown)" : "#ffffff" }}
                     transition={{ duration: 0.3 }}
                   >
                     {link.name}
@@ -194,7 +194,7 @@ export default function Navbar() {
                   {link.name === "Collections" && (
                     <motion.span
                       animate={{
-                        color: isScrolledAway ? "rgba(255,255,255,0.5)" : "rgba(74,36,36,0.5)",
+                        color: isScrolledAway ? "rgba(74,36,36,0.5)" : "rgba(255,255,255,0.5)",
                         rotate: isCollectionsOpen ? 180 : 0,
                       }}
                       transition={{ duration: 0.25 }}

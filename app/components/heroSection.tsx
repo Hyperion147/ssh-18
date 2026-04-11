@@ -1,30 +1,8 @@
 'use client';
 
-import { motion } from 'motion/react';
-import { CardContainer, CardBody, CardItem } from '@/components/ui/3d-card';
 import { useProducts } from '../hooks/useProducts';
+import { theme } from '../config/theme';
 
-const DUMMY = {
-  image: 'https://raw.githubusercontent.com/SatyawanPanchal/roshni_creations_assets_ssh01/main/assets/01/product-001-1.webp',
-  name: 'Kundan Choker',
-  price: '₹4,200',
-  tag: 'Signature Edit',
-  description:
-    'Hand-set kundan stones in 22k gold foil, finished with a silk thread closure. Each piece takes three days to craft.',
-};
-
-const LINES = [
-  'Worn by queens,',
-  'made for you.',
-  'Every stone tells',
-  'a story.',
-];
-
-const fade = (delay = 0) => ({
-  initial: { opacity: 0, y: 22 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] as [number,number,number,number], delay },
-});
 
 export default function HeroSection() {
   const { logo } = useProducts();
@@ -69,18 +47,14 @@ export default function HeroSection() {
           </div>
         )}
 
-        {/* Main Heading with Enhanced Visibility */}
-        <h1 className="text-6xl md:text-7xl lg:text-9xl font-serif text-neutral-light mb-8 animate-fade-in tracking-tight">
-          <span className="drop-shadow-[0_4px_20px_rgba(0,0,0,0.9)] [text-shadow:2px_2px_8px_rgb(0_0_0/80%)]">
-            {theme.brand.name}
-          </span>
+        {/* Main Heading */}
+        <h1 className="text-6xl md:text-7xl lg:text-9xl font-serif text-neutral-light mb-8 tracking-tight drop-shadow-[0_4px_20px_rgba(0,0,0,0.9)]">
+          {theme.brand.name}
         </h1>
 
-        {/* Tagline with Strong Contrast */}
-        <p className="text-xl md:text-2xl lg:text-3xl text-neutral-light max-w-4xl mb-14 leading-relaxed font-light tracking-wide">
-          <span className="drop-shadow-[0_3px_15px_rgba(0,0,0,0.95)] [text-shadow:1px_1px_6px_rgb(0_0_0/90%)]">
-            {theme.brand.tagline}
-          </span>
+        {/* Tagline */}
+        <p className="text-xl md:text-2xl lg:text-3xl text-neutral-light max-w-4xl mb-14 leading-relaxed font-light tracking-wide drop-shadow-[0_3px_15px_rgba(0,0,0,0.95)]">
+          {theme.brand.tagline}
         </p>
 
         {/* Enhanced CTA Buttons with Better Visibility */}
@@ -95,11 +69,7 @@ export default function HeroSection() {
         </div>
       </div>
 
-      {/* Enhanced Decorative Elements */}
-      <div className="absolute top-10 left-10 w-24 h-24 border-2 border-secondary-rose/40 rounded-full animate-pulse backdrop-blur-sm" />
-      <div className="absolute top-32 left-32 w-16 h-16 border border-accent-gold/30 rounded-full animate-pulse" style={{ animationDelay: '0.5s' }} />
-      <div className="absolute bottom-24 right-10 w-36 h-36 border-2 border-accent-gold/30 rounded-full animate-pulse backdrop-blur-sm" style={{ animationDelay: '1s' }} />
-      <div className="absolute bottom-48 right-32 w-20 h-20 border border-secondary-peach/30 rounded-full animate-pulse" style={{ animationDelay: '1.5s' }} />
+    
     </section>
   );
 }
