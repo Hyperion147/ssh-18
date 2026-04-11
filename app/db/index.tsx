@@ -6,4 +6,4 @@ const connectionString = process.env.DATABASE_URL!;
 
 // Disable prefetch as Supabase's connection pooler doesn't support it in transaction mode
 const client = postgres(connectionString, { prepare: false });
-export const db = drizzle(client, { schema });
+export const db = drizzle(client, { schema }); 
