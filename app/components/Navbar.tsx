@@ -49,7 +49,7 @@ const collectionGroups = (categories: string[]): CategoryGroup[] => [
 const NAV_LINKS = [
   { name: "Collections", href: "#catalog" },
   { name: "Featured", href: "#spotlight" },
-  { name: "Catalog", href: "#catalog" },
+  { name: "Catalog", href: "/products" },
   { name: "Story", href: "#story" },
 ];
 
@@ -96,10 +96,7 @@ export default function Navbar() {
     () => [...new Set(products.map((p) => p.category))],
     [products]
   );
-  const featuredCount = useMemo(
-    () => products.filter((p) => p.isFeatured).length,
-    [products]
-  );
+
 
   const [mounted, setMounted] = useState(false);
   useEffect(() => { setMounted(true); }, []);
@@ -112,6 +109,19 @@ export default function Navbar() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  // Prevent body scroll when cart is open
+  useEffect(() => {
+    if (isCartOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+    
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [isCartOpen]);
 
   const closeMenus = () => {
     setIsCollectionsOpen(false);
