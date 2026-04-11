@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
-import { Manrope, Playfair_Display } from "next/font/google";
+import { Manrope, Playfair_Display, Geist } from "next/font/google";
 import "./globals.css";
 import Navbar from "./components/Navbar";
+import { cn } from "@/lib/utils";
+
+const geist = Geist({subsets:['latin'],variable:'--font-sans'});
+
 const manrope = Manrope({
   variable: "--font-manrope",
   subsets: ["latin"],
@@ -29,7 +33,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${manrope.variable} ${playfair.variable} h-full antialiased`}
+      className={cn("h-full", "antialiased", manrope.variable, playfair.variable, "font-sans", geist.variable)}
     >
       <body className="min-h-full flex flex-col overflow-x-hidden">
         <Navbar />

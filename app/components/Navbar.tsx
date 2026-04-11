@@ -81,9 +81,8 @@ function ChevronDown({ className }: { className?: string }) {
 export default function Navbar() {
   const { logo, products } = useProductStore();
   const [isCollectionsOpen, setIsCollectionsOpen] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [cartCount] = useState(0); // placeholder — wire to real cart state later
+  const [cartCount] = useState(0);
 
   const categories = useMemo(
     () => [...new Set(products.map((p) => p.category))],
@@ -94,7 +93,7 @@ export default function Navbar() {
     [products]
   );
 
-  const isLight = isScrolled || isCollectionsOpen || isMobileMenuOpen;
+  const isLight = isScrolled || isCollectionsOpen;
   const groups = useMemo(() => collectionGroups(categories), [categories]);
 
   useEffect(() => {
@@ -104,14 +103,8 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => {
-    document.body.style.overflow = isMobileMenuOpen ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
-  }, [isMobileMenuOpen]);
-
   const closeMenus = () => {
     setIsCollectionsOpen(false);
-    setIsMobileMenuOpen(false);
   };
 
   // shared icon-button style
@@ -166,8 +159,12 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop centre pill */}
-          <motion.div
-            className="hidden md:flex items-center gap-1 rounded-full px-2 py-1.5"
+          
+
+          {/* Right — icons + CTA */}
+          <div className="flex items-center gap-2">
+            <motion.div
+            className="flex items-center gap-1 rounded-full px-2 py-1.5"
             animate={{
               backgroundColor: isLight ? "rgba(255,255,255,0.65)" : "rgba(255,255,255,0.08)",
               boxShadow: isLight ? "0 2px 20px rgba(92,46,46,0.08), inset 0 1px 0 rgba(255,255,255,0.8)" : "none",
@@ -208,9 +205,6 @@ export default function Navbar() {
               </div>
             ))}
           </motion.div>
-
-          {/* Desktop right — icons + CTA */}
-          <div className="hidden md:flex items-center gap-2">
             {/* Profile */}
             <motion.button
               type="button"
@@ -237,171 +231,9 @@ export default function Navbar() {
                 </span>
               )}
             </motion.button>
-
-            {/* CTA */}
-            <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-              <Link
-                href="#catalog"
-                className={`ml-1 rounded-full px-4 py-2 text-sm font-semibold text-white transition-all duration-300 ${
-                  isLight
-                    ? "bg-primary hover:bg-primary-burgundy shadow-sm"
-                    : "bg-white/15 border border-white/25 hover:bg-white/25"
-                }`}
-              >
-                Shop the edit
-              </Link>
-            </motion.div>
-          </div>
-
-          {/* Mobile right — cart + hamburger */}
-          <div className="flex items-center gap-2 md:hidden">
-            <motion.button
-              type="button"
-              aria-label="Cart"
-              className={iconBtn(isLight)}
-              whileTap={{ scale: 0.92 }}
-            >
-              <CartIcon className="h-4 w-4" />
-              {cartCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-white">
-                  {cartCount}
-                </span>
-              )}
-            </motion.button>
-
-            <motion.button
-              type="button"
-              aria-label="Toggle menu"
-              className={iconBtn(isLight) + " w-9! h-9!"}
-              onClick={() => setIsMobileMenuOpen((o) => !o)}
-              whileTap={{ scale: 0.92 }}
-            >
-              <div className="flex h-3.5 w-4 flex-col justify-between">
-                <motion.span
-                  className="h-px w-full bg-current origin-center"
-                  animate={isMobileMenuOpen ? { rotate: 45, y: 6 } : { rotate: 0, y: 0 }}
-                  transition={{ duration: 0.25 }}
-                />
-                <motion.span
-                  className="h-px w-full bg-current"
-                  animate={isMobileMenuOpen ? { opacity: 0, scaleX: 0 } : { opacity: 1, scaleX: 1 }}
-                  transition={{ duration: 0.2 }}
-                />
-                <motion.span
-                  className="h-px w-full bg-current origin-center"
-                  animate={isMobileMenuOpen ? { rotate: -45, y: -6 } : { rotate: 0, y: 0 }}
-                  transition={{ duration: 0.25 }}
-                />
-              </div>
-            </motion.button>
           </div>
         </div>
       </motion.nav>
-
-      {/* ── Mobile menu ─────────────────────────────────────────────────── */}
-      <AnimatePresence>
-        {isMobileMenuOpen && (
-          <motion.div
-            key="mobile-menu"
-            className="fixed inset-0 z-40 flex flex-col px-4 pt-20 pb-6 md:hidden overflow-y-auto"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            style={{ backgroundColor: "rgba(245,241,237,0.97)", backdropFilter: "blur(24px)" }}
-          >
-            <motion.div
-              className="rounded-3xl border border-white/60 bg-white/70 p-5 shadow-xl"
-              initial={{ y: 12, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 12, opacity: 0 }}
-              transition={{ duration: 0.25, ease: "easeOut" }}
-            >
-              {/* header */}
-              <div className="flex items-center justify-between mb-5">
-                <div>
-                  <p className="display-font text-xl text-foreground">Browse the house</p>
-                  <p className="mt-0.5 text-[10px] uppercase tracking-[0.22em] text-primary-dark/45">
-                    {featuredCount} featured highlights
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    aria-label="Account"
-                    className="flex h-9 w-9 items-center justify-center rounded-full border border-primary/12 bg-white/60 text-foreground"
-                  >
-                    <ProfileIcon className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setIsCollectionsOpen((o) => !o)}
-                    className="rounded-full border border-primary/16 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-primary"
-                  >
-                    Collections
-                  </button>
-                </div>
-              </div>
-
-              {/* nav links */}
-              <ul className="flex flex-col gap-2">
-                {NAV_LINKS.map((link, i) => (
-                  <motion.li
-                    key={link.name}
-                    initial={{ x: -10, opacity: 0 }}
-                    animate={{ x: 0, opacity: 1 }}
-                    transition={{ delay: i * 0.04, duration: 0.22 }}
-                  >
-                    <Link
-                      href={link.href}
-                      onClick={closeMenus}
-                      className="flex items-center justify-between rounded-2xl border border-primary/10 bg-white/50 px-4 py-3 text-base font-semibold text-foreground transition-colors hover:text-primary"
-                    >
-                      <span>{link.name}</span>
-                      <span className="text-primary/30 text-sm" aria-hidden>→</span>
-                    </Link>
-                  </motion.li>
-                ))}
-              </ul>
-
-              {/* collections accordion */}
-              <AnimatePresence>
-                {isCollectionsOpen && (
-                  <motion.div
-                    key="mobile-cats"
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.28, ease: "easeInOut" }}
-                    className="overflow-hidden"
-                  >
-                    <div className="mt-3 grid grid-cols-2 gap-2">
-                      {categories.map((cat) => (
-                        <Link
-                          key={cat}
-                          href="#catalog"
-                          onClick={closeMenus}
-                          className="rounded-xl bg-accent/8 px-3 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-foreground transition-colors hover:text-primary text-center"
-                        >
-                          {categoryLabel(cat)}
-                        </Link>
-                      ))}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
-              <Link
-                href="#catalog"
-                onClick={closeMenus}
-                className="mt-5 inline-flex w-full items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-burgundy"
-              >
-                Shop the edit
-              </Link>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {/* ── Desktop collections mega-menu ───────────────────────────────── */}
       <AnimatePresence>
