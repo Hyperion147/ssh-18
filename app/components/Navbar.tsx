@@ -89,6 +89,7 @@ export default function Navbar() {
   const [isCollectionsOpen, setIsCollectionsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [cartCount] = useState(0); // placeholder — wire to real cart state later
 
   const categories = useMemo(
@@ -113,6 +114,7 @@ export default function Navbar() {
 
   const closeMenus = () => {
     setIsCollectionsOpen(false);
+    setIsMobileMenuOpen(false);
   };
 
   // icons always solid white bg
@@ -126,16 +128,8 @@ export default function Navbar() {
         className="fixed inset-x-0 top-0 z-50"
         onMouseLeave={() => setIsCollectionsOpen(false)}
       >
-        {/* animated backdrop — transparent idle, solid on scroll */}
-        <motion.div
-          className="absolute inset-0 border-b"
-          animate={{
-            backgroundColor: isScrolledAway ? "rgba(250,248,246,1)" : "rgba(255,255,255,0)",
-            backdropFilter: isScrolledAway ? "blur(12px)" : "blur(0px)",
-            borderColor: isScrolledAway ? "rgba(92,46,46,0.08)" : "transparent",
-          }}
-          transition={{ duration: 0.4, ease: "easeInOut" }}
-        />
+        {/* Solid background */}
+        <div className="absolute inset-0 bg-neutral-cream border-b border-neutral-gray/20" />
 
         <div className="relative flex w-full items-center justify-between px-5 py-3 lg:px-10">
 
@@ -168,19 +162,15 @@ export default function Navbar() {
             </div>
           </Link>
 
-          {/* Desktop centre pill */}
-          
-
-          {/* Right — icons + CTA */}
-          <div className="flex items-center gap-2">
-            <motion.div
-            className="flex items-center gap-1 rounded-full px-2 py-1.5"
+          {/* Desktop navigation - hidden on mobile */}
+          <motion.div
+            className="hidden md:flex items-center gap-1 px-2 py-1.5"
             animate={{
               backgroundColor: isScrolledAway ? "rgba(255,255,255,0.65)" : "rgba(255,255,255,0.12)",
               boxShadow: isScrolledAway ? "0 2px 20px rgba(92,46,46,0.08), inset 0 1px 0 rgba(255,255,255,0.8)" : "none",
               borderColor: isScrolledAway ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.15)",
             }}
-            style={{ border: "1px solid transparent" }}
+            style={{ border: "1px solid transparent", borderRadius: "9999px" }}
             transition={{ duration: 0.4, ease: "easeInOut" }}
           >
             {NAV_LINKS.map((link) => (
@@ -215,6 +205,9 @@ export default function Navbar() {
               </div>
             ))}
           </motion.div>
+
+          {/* Desktop right icons */}
+          <div className="hidden md:flex items-center gap-2">
             {/* Profile */}
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
               {isAuthenticated ? (
@@ -255,7 +248,7 @@ export default function Navbar() {
           </div>
 
           {/* Mobile right — cart + hamburger */}
-          <div className="flex items-center gap-2 md:hidden">
+          <div className="flex md:hidden items-center gap-2">
             <motion.button
               type="button"
               aria-label="Cart"
@@ -271,11 +264,11 @@ export default function Navbar() {
               )}
             </motion.button>
 
-            {/* <motion.button
+            <motion.button
               type="button"
               aria-label="Toggle menu"
-              className={iconBtn(isLight) + " w-9! h-9!"}
-              onClick={() => setIsMobileMenuOpen((o) => !o)}
+              className={iconBtn}
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               whileTap={{ scale: 0.92 }}
             >
               <div className="flex h-3.5 w-4 flex-col justify-between">
@@ -295,10 +288,138 @@ export default function Navbar() {
                   transition={{ duration: 0.25 }}
                 />
               </div>
-            </motion.button> */}
+            </motion.button>
           </div>
         </div>
       </motion.nav>
+
+      {/* ── Mobile Menu ─────────────────────────────────────────────────── */}
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <motion.div
+            key="mobile-menu"
+            className="fixed inset-0 z-40 md:hidden"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+          >
+            {/* Full Screen Dark Overlay */}
+            <div className="absolute inset-0 bg-foreground backdrop-blur-sm">
+              {/* Header with Menu text and icons */}
+              <div className="flex items-center justify-between p-6 border-b border-white/10">
+                <h2 className="text-lg font-bold text-secondary-rose tracking-wider">Menu</h2>
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      setIsCartOpen(true);
+                    }}
+                    className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-primary-dark hover:bg-neutral-light transition-colors"
+                  >
+                    <CartIcon className="h-5 w-5" />
+                  </button>
+                  <button
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-primary-dark hover:bg-neutral-light transition-colors"
+                  >
+                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              {/* Content Container */}
+              <div className="flex flex-col items-center justify-between h-[calc(100%-80px)] py-12 px-6">
+                {/* Navigation Links */}
+                <nav className="flex flex-col items-center space-y-6 w-full">
+                  {NAV_LINKS.map((link, index) => (
+                    <motion.div
+                      key={link.name}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: index * 0.1 + 0.2 }}
+                      className="w-full text-center"
+                    >
+                      <Link
+                        href={link.href}
+                        onClick={closeMenus}
+                        className="block py-3 text-2xl font-light text-white/60 hover:text-white transition-colors"
+                      >
+                        {link.name}
+                      </Link>
+                    </motion.div>
+                  ))}
+                </nav>
+
+                {/* Center Logo */}
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 0.4, duration: 0.5 }}
+                  className="flex flex-col items-center"
+                >
+                  {/* Logo Circle */}
+                  <div className="w-32 h-32 rounded-full bg-neutral-light/90 flex items-center justify-center mb-8 overflow-hidden">
+                    {logo ? (
+                      <Image
+                        src={logo}
+                        alt="Roshni Creations"
+                        width={100}
+                        height={100}
+                        className="object-contain"
+                      />
+                    ) : (
+                      <span className="text-primary-dark font-bold text-sm">RC</span>
+                    )}
+                  </div>
+
+                  {/* Brand Name */}
+                  <h1 className="display-font text-4xl text-white mb-4 text-center">
+                    Roshni
+                    <br />
+                    Creations
+                  </h1>
+
+                  {/* Tagline */}
+                  <p className="text-white/50 text-sm text-center max-w-xs leading-relaxed">
+                    Elegant handcrafted jewellery designed for timeless beauty and modern grace
+                  </p>
+                </motion.div>
+
+                {/* Account Button */}
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.6 }}
+                  className="w-full max-w-xs"
+                >
+                  {isAuthenticated ? (
+                    <Link
+                      href="/profile"
+                      onClick={closeMenus}
+                      className="flex items-center justify-center gap-2 w-full py-3 border border-white/20 text-white hover:bg-white/10 transition-colors"
+                    >
+                      <ProfileIcon className="h-5 w-5" />
+                      <span className="text-sm font-medium tracking-wider">Account</span>
+                    </Link>
+                  ) : (
+                    <Link
+                      href="/login"
+                      onClick={closeMenus}
+                      className="flex items-center justify-center gap-2 w-full py-3 border border-white/20 text-white hover:bg-white/10 transition-colors"
+                    >
+                      <ProfileIcon className="h-5 w-5" />
+                      <span className="text-sm font-medium tracking-wider">Login</span>
+                    </Link>
+                  )}
+                </motion.div>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* ── Desktop collections mega-menu ───────────────────────────────── */}
       <AnimatePresence>

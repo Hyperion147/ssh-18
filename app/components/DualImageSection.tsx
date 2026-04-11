@@ -86,24 +86,57 @@ export default function DualImageSection() {
   return (
     <section className="w-full">
       {/* Section Title */}
-      <div className=" mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div className="mx-auto px-5 py-8 lg:px-8 lg:py-16">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
         >
-          <h2 className="display-font text-4xl md:text-5xl lg:text-6xl text-primary-dark mb-4">
+          <p className="text-[9px] lg:text-[10px] uppercase tracking-[0.3em] text-neutral-dark/50 mb-2">
             Featured Collection
+          </p>
+          <h2 className="display-font text-3xl lg:text-5xl text-primary-dark font-bold border-b-2 border-primary-dark inline-block pb-1 mb-4">
+            Handpicked Selection
           </h2>
-          <p className="text-neutral-dark/70 text-base md:text-lg max-w-2xl">
-            Discover our handpicked selection of exquisite jewelry pieces
+          <p className="text-neutral-dark/70 text-sm lg:text-base max-w-2xl">
+            Discover our exquisite jewelry pieces
           </p>
         </motion.div>
       </div>
 
-      {/* Dual Image Panels */}
-      <div className="w-full flex h-[90vh]">
+      {/* Mobile: Single Hero Image */}
+      <div className="lg:hidden px-5 pb-8">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6, delay: 0.2 }}
+          className="relative w-full h-[500px] overflow-hidden bg-neutral-gray/20"
+        >
+          <img
+            src={picks[0].images[0]}
+            alt={picks[0].name}
+            className="w-full h-full object-cover"
+          />
+          
+          {/* Overlay Info */}
+          <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-6">
+            <p className="text-[9px] uppercase tracking-[0.3em] text-white/70 mb-1">
+              {picks[0].category}
+            </p>
+            <h3 className="display-font text-2xl text-white leading-tight mb-2">
+              {picks[0].name}
+            </h3>
+            <p className="text-lg font-bold text-white">
+              ₹{picks[0].price.toLocaleString('en-IN')}
+            </p>
+          </div>
+        </motion.div>
+      </div>
+
+      {/* Desktop: Dual Image Panels */}
+      <div className="hidden lg:flex w-full h-[90vh]">
         <Panel product={picks[0]} direction="left" />
         <Panel product={picks[1]} direction="right" />
       </div>
