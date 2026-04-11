@@ -125,6 +125,9 @@ export default function DualImageSection() {
           </p>
           <h2 className="display-font text-4xl md:text-5xl lg:text-6xl text-primary-dark">
             Featured Collection
+          </p>
+          <h2 className="display-font text-3xl lg:text-5xl text-primary-dark font-bold border-b-2 border-primary-dark inline-block pb-1 mb-4">
+            Handpicked Selection
           </h2>
           <p className="mt-2 text-neutral-dark/70 text-base max-w-2xl">
             Discover our handpicked selection of exquisite jewelry pieces

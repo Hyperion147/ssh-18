@@ -5,18 +5,23 @@ import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'motion/react';
 import { useProductStore } from '@/app/store/useProductStore';
+import { useCartStore } from '@/app/store/useCartStore';
 
 export default function ProductDetailPage() {
   const params = useParams();
   const router = useRouter();
   const { products } = useProductStore();
+  const { addItem, items } = useCartStore();
   
   const product = products.find(p => p.id === params.id);
   
-  const [selectedImage, setSelectedImage] = useState(0);
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const [quantity, setQuantity] = useState(1);
   const [expandedSection, setExpandedSection] = useState<string | null>(null);
+  const [isAdding, setIsAdding] = useState(false);
+  
+  // Check if product is already in cart
+  const isInCart = product ? items.some(item => item.id === product.id) : false;
   if (!product) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -37,6 +42,28 @@ export default function ProductDetailPage() {
     setExpandedSection(expandedSection === section ? null : section);
   };
 
+  const handleAddToCart = () => {
+    if (!product || product.stock === 0 || isInCart) return;
+    
+    setIsAdding(true);
+    
+    // Add item once with quantity 1
+    addItem({
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      image: product.images[0],
+      category: product.category,
+    });
+    
+    // Show success feedback
+    setTimeout(() => {
+      setIsAdding(false);
+      // Reset quantity after adding
+      setQuantity(1);
+    }, 500);
+  };
+
   return (
     <div className="min-h-screen pt-24 bg-background">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-16">
@@ -46,14 +73,9 @@ export default function ProductDetailPage() {
             {/* Images Grid - 2x2 Layout - Boxy */}
             <div className="grid grid-cols-2 gap-3">
               {product.images.map((image, index) => (
-                <motion.button
+                <motion.div
                   key={index}
-                  onClick={() => setSelectedImage(index)}
-                  className={`relative aspect-[3/4] overflow-hidden bg-neutral-gray/30 border-2 transition-all duration-200 ${
-                    selectedImage === index
-                      ? 'border-primary-dark'
-                      : 'border-neutral-gray/20 hover:border-neutral-dark/40'
-                  }`}
+                  className="relative aspect-[3/4] overflow-hidden bg-neutral-gray/30 border-2 border-neutral-gray/20"
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ duration: 0.3, delay: index * 0.1 }}
@@ -65,7 +87,7 @@ export default function ProductDetailPage() {
                     className="object-cover"
                     sizes="(max-width: 1024px) 50vw, 25vw"
                   />
-                </motion.button>
+                </motion.div>
               ))}
               
               {/* Fill empty slots if less than 4 images */}
@@ -176,10 +198,11 @@ export default function ProductDetailPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 }}
-              disabled={product.stock === 0 }
+              onClick={handleAddToCart}
+              disabled={product.stock === 0 || isAdding || isInCart}
               className="w-full bg-primary-dark text-white py-5 font-bold text-base tracking-wide hover:bg-primary-dark/90 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl"
             >
-              {product.stock === 0 ? 'OUT OF STOCK' : !selectedSize ? 'SELECT A SIZE' : 'ADD TO CART'}
+              {isAdding ? 'ADDING...' : isInCart ? 'ALREADY IN CART' : product.stock === 0 ? 'OUT OF STOCK' : 'ADD TO CART'}
             </motion.button>
 
             {/* Expandable Sections */}

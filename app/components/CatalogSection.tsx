@@ -1,10 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useProductStore } from "../store/useProductStore";
-import { FaArrowRightLong } from "react-icons/fa6";
 
 function CatalogCard({
   product,
@@ -72,8 +71,21 @@ export default function CatalogSection({
 }) {
   const { products, isLoading } = useProductStore();
   const [hovered, setHovered] = useState<number | null>(null);
+  const scrollContainerRef = React.useRef<HTMLDivElement>(null);
 
   const display = products.slice(startIndex, startIndex + count);
+
+  const scrollLeft = () => {
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollBy({ left: -280, behavior: 'smooth' });
+    }
+  };
+
+  const scrollRight = () => {
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollBy({ left: 280, behavior: 'smooth' });
+    }
+  };
 
   if (isLoading || display.length === 0) return null;
 
@@ -89,7 +101,7 @@ export default function CatalogSection({
         </h2>
       </div>
 
-      {/* 4-card grid */}
+      {/* 4-card grid — full width, no rounding */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         {display.map((product, index) => (
           <CatalogCard
