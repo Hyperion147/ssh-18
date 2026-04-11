@@ -1,7 +1,30 @@
 'use client';
 
+import { motion } from 'motion/react';
+import { CardContainer, CardBody, CardItem } from '@/components/ui/3d-card';
 import { useProducts } from '../hooks/useProducts';
-import { theme } from '../config/theme';
+
+const DUMMY = {
+  image: 'https://raw.githubusercontent.com/SatyawanPanchal/roshni_creations_assets_ssh01/main/assets/01/product-001-1.webp',
+  name: 'Kundan Choker',
+  price: '₹4,200',
+  tag: 'Signature Edit',
+  description:
+    'Hand-set kundan stones in 22k gold foil, finished with a silk thread closure. Each piece takes three days to craft.',
+};
+
+const LINES = [
+  'Worn by queens,',
+  'made for you.',
+  'Every stone tells',
+  'a story.',
+];
+
+const fade = (delay = 0) => ({
+  initial: { opacity: 0, y: 22 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] as [number,number,number,number], delay },
+});
 
 export default function HeroSection() {
   const { logo } = useProducts();
