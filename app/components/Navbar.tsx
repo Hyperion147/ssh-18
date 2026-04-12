@@ -27,7 +27,7 @@ const collectionGroups = (categories: string[], isHome: boolean): CategoryGroup[
       title: "Signature Line",
       items: categories.slice(0, 2).map((c) => ({
         label: categoryLabel(c),
-        href: h("catalog"),
+        href: `/products?category=${c}`,
         note: "Festive statement pieces",
       })),
     },
@@ -35,16 +35,16 @@ const collectionGroups = (categories: string[], isHome: boolean): CategoryGroup[
       title: "Daily Keepsakes",
       items: categories.slice(2).map((c) => ({
         label: categoryLabel(c),
-        href: h("catalog"),
+        href: `/products?category=${c}`,
         note: "Easy gifting and repeat wear",
       })),
     },
     {
       title: "Quick Links",
       items: [
-        { label: "Hero Edit", href: h("home"), note: "Start with the marquee look" },
+        { label: "All Designs", href: "/products", note: "Browse every piece" },
         { label: "Spotlight", href: h("spotlight"), note: "View the selected product" },
-        { label: "Full Catalog", href: h("catalog"), note: "Browse all available designs" },
+        { label: "Featured", href: h("catalog"), note: "Curated favourites" },
       ],
     },
   ];
@@ -54,7 +54,7 @@ const NAV_LINKS = [
   { name: "Collections", hash: "catalog" },
   { name: "Featured", hash: "spotlight" },
   { name: "Catalog", hash: "catalog" },
-  { name: "Story", hash: "story" },
+  { name: "Shop", href: "/products" },
 ];
 
 /** Returns the correct href depending on whether we're already on the homepage */
@@ -242,10 +242,11 @@ export default function Navbar() {
                 onMouseEnter={() => link.name === "Collections" && setIsCollectionsOpen(true)}
               >
                 <a
-                  href={`#${link.hash}`}
+                  href={link.href ?? `#${link.hash}`}
                   onClick={(e) => {
+                    if (link.href) return; // let Next.js handle full navigation
                     if (link.name === "Collections") return;
-                    handleHashClick(e, link.hash);
+                    handleHashClick(e, link.hash!);
                   }}
                   className="group flex items-center gap-1 rounded-full px-3.5 py-2 text-sm font-medium transition-all duration-200 cursor-pointer"
                 >
@@ -388,7 +389,13 @@ export default function Navbar() {
                         <a
                           key={item.label}
                           href={item.href}
-                          onClick={(e) => handleHashClick(e, item.href.replace(/^\/?#/, ""))}
+                          onClick={(e) => {
+                            closeMenus();
+                            // Only intercept hash links; let /products links navigate normally
+                            if (item.href.includes('#')) {
+                              handleHashClick(e, item.href.replace(/^\/?#/, ""));
+                            }
+                          }}
                           className="group flex items-start justify-between gap-3 text-foreground cursor-pointer"
                         >
                           <div>
@@ -427,13 +434,13 @@ export default function Navbar() {
                     Curated kundan chokers, layered necklaces, mangalsutras, and
                     embellished watches for gifting and celebration.
                   </p>
-                  <a
-                    href="#catalog"
-                    onClick={(e) => handleHashClick(e, "catalog")}
+                  <Link
+                    href="/products"
+                    onClick={closeMenus}
                     className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-primary/14 bg-white/70 px-4 py-2 text-xs font-semibold text-foreground transition-colors hover:text-primary cursor-pointer"
                   >
                     View all designs <span aria-hidden>→</span>
-                  </a>
+                  </Link>
                 </motion.div>
               </div>
             </div>
@@ -486,8 +493,11 @@ export default function Navbar() {
                 {NAV_LINKS.map((link, i) => (
                   <motion.a
                     key={link.name}
-                    href={`#${link.hash}`}
-                    onClick={(e) => handleHashClick(e, link.hash)}
+                    href={link.href ?? `#${link.hash}`}
+                    onClick={(e) => {
+                      if (link.href) return;
+                      handleHashClick(e, link.hash!);
+                    }}
                     className="flex items-center justify-between py-3.5 border-b border-primary/6 cursor-pointer"
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}

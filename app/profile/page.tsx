@@ -119,20 +119,6 @@ export default function ProfilePage() {
             <div className="bg-white border border-neutral-gray/20 p-4 grid grid-cols-2 gap-3">
               <StatTile label="Orders" value={String(stats.totalOrders)} loading={isLoading} />
               <StatTile label="Wishlist" value={String(stats.wishlistCount)} loading={isLoading} />
-              <StatTile
-                label="Total Spent"
-                value={isLoading ? '—' : formatINR(stats.totalSpent)}
-                loading={false}
-                wide
-              />
-              {stats.walletBalance > 0 && (
-                <StatTile
-                  label="Wallet"
-                  value={isLoading ? '—' : formatINR(stats.walletBalance)}
-                  loading={false}
-                  wide
-                />
-              )}
             </div>
 
             {/* Nav */}
@@ -498,7 +484,7 @@ function WishlistCard({
             src={product.productImages[0].url}
             alt={product.name}
             fill
-            className="object-cover"
+            className="object-contain"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-neutral-dark/30 text-xs">
@@ -512,16 +498,16 @@ function WishlistCard({
         <p className="text-sm font-bold text-primary-dark mt-1">
           {formatINR(parseFloat(product.price))}
         </p>
-        <div className="flex gap-2 mt-2">
+        <div className="flex justify-between mt-2">
           <Link
             href={`/products/${product.id}`}
-            className="text-xs text-primary-dark hover:underline font-medium"
+            className="text-xs text-primary-dark hover:underline font-medium bg-accent-light px-2 py-1"
           >
             VIEW
           </Link>
           <button
             onClick={onRemove}
-            className="text-xs text-red-500 hover:text-red-700 font-medium"
+            className="text-xs text-red-500 hover:text-red-700 font-medium border px-2 py-1"
           >
             REMOVE
           </button>

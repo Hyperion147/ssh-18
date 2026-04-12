@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
 import { useProductStore } from '../store/useProductStore';
 import ProductCard from '../components/ProductCard';
@@ -14,12 +15,21 @@ import {
 
 export default function ProductsPage() {
   const { products, isLoading, error, fetchProducts } = useProductStore();
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const searchParams = useSearchParams();
+  const [selectedCategory, setSelectedCategory] = useState<string>(
+    searchParams.get('category') ?? 'all'
+  );
   const [sortBy, setSortBy] = useState<string>('featured');
 
   useEffect(() => {
     fetchProducts();
   }, [fetchProducts]);
+
+  // Sync category from URL when it changes (e.g. navigating from navbar)
+  useEffect(() => {
+    const cat = searchParams.get('category');
+    if (cat) setSelectedCategory(cat);
+  }, [searchParams]);
 
   // Get unique categories
   const categories = ['all', ...new Set(products.map((p) => p.category))];
