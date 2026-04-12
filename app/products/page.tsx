@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'motion/react';
 import { useProductStore } from '../store/useProductStore';
@@ -13,7 +13,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 
-export default function ProductsPage() {
+function ProductsContent() {
   const { products, isLoading, error, fetchProducts } = useProductStore();
   const searchParams = useSearchParams();
   const [selectedCategory, setSelectedCategory] = useState<string>(
@@ -165,5 +165,17 @@ export default function ProductsPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function ProductsPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="inline-block h-12 w-12 animate-spin rounded-full border-4 border-solid border-primary border-r-transparent" />
+      </div>
+    }>
+      <ProductsContent />
+    </Suspense>
   );
 }

@@ -36,7 +36,7 @@ function CatalogCard({
                 key={img}
                 src={img}
                 alt={product.name}
-                className="absolute inset-0 w-full h-full rounded-none object-cover"
+                className="absolute inset-0  h-full  object-contain rounded-3xl"
                 initial={{ opacity: 0, filter: "blur(1px)" }}
                 animate={{ opacity: 1, filter: "blur(0px)", scale: 1 }}
                 exit={{ opacity: 0, filter: "blur(1px)" }}
@@ -104,7 +104,7 @@ export default function CatalogSection({
       </div>
 
       {/* 4-card grid — full width, no rounding */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 ">
         {display.map((product, index) => (
           <CatalogCard
             key={product.name}
