@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { motion, AnimatePresence } from 'motion/react';
 import type { Product } from '../store/useProductStore';
 import { useCartStore } from '../store/useCartStore';
+import WishlistButton from './WishlistButton';
 
 interface ProductCardProps {
   product: Product;
@@ -64,7 +65,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             )}
           </div>
 
-          <div className="absolute top-3 right-3">
+          <div className="absolute top-3 right-3 flex flex-col items-end gap-2">
             {product.stock < 5 && product.stock > 0 && (
               <div className="bg-white border border-neutral-dark px-3 py-1.5 text-xs font-bold tracking-widest text-neutral-dark">
                 {product.stock} LEFT
@@ -76,6 +77,8 @@ export default function ProductCard({ product }: ProductCardProps) {
                 SOLD OUT
               </div>
             )}
+
+            <WishlistButton productId={product.id} />
           </div>
 
           {/* Quick Add Button - Minimal */}

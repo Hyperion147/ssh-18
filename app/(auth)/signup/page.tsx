@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuthStore } from '@/app/store/useAuthStore';
@@ -8,7 +8,12 @@ import type { SignupCredentials } from '@/app/types/auth';
 
 export default function SignupPage() {
   const router = useRouter();
-  const { signup, isLoading, error, clearError } = useAuthStore();
+  const { signup, isLoading, error, clearError, isAuthenticated } = useAuthStore();
+
+  // Redirect already-authenticated users away
+  useEffect(() => {
+    if (isAuthenticated) router.replace('/');
+  }, [isAuthenticated, router]);
   
   const [credentials, setCredentials] = useState<SignupCredentials>({
     name: '',
@@ -69,13 +74,13 @@ export default function SignupPage() {
           </h2>
 
           {error && (
-            <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+            <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-none">
               <p className="text-red-600 text-sm">{error}</p>
             </div>
           )}
 
           {passwordError && (
-            <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+            <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-none">
               <p className="text-red-600 text-sm">{passwordError}</p>
             </div>
           )}
@@ -95,7 +100,7 @@ export default function SignupPage() {
                 name="name"
                 value={credentials.name}
                 onChange={handleChange}
-                className="w-full px-4 py-3 border border-neutral-gray rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary-rose focus:border-transparent transition-all"
+                className="w-full px-4 py-3 border border-neutral-gray rounded-none focus:outline-none focus:ring-2 focus:ring-secondary-rose focus:border-transparent transition-all"
                 placeholder="John Doe"
               />
             </div>
@@ -115,7 +120,7 @@ export default function SignupPage() {
                 value={credentials.email}
                 onChange={handleChange}
                 required
-                className="w-full px-4 py-3 border border-neutral-gray rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary-rose focus:border-transparent transition-all"
+                className="w-full px-4 py-3 border border-neutral-gray rounded-none focus:outline-none focus:ring-2 focus:ring-secondary-rose focus:border-transparent transition-all"
                 placeholder="you@example.com"
               />
             </div>
@@ -136,7 +141,7 @@ export default function SignupPage() {
                   value={credentials.password}
                   onChange={handleChange}
                   required
-                  className="w-full px-4 py-3 border border-neutral-gray rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary-rose focus:border-transparent transition-all"
+                  className="w-full px-4 py-3 border border-neutral-gray rounded-none focus:outline-none focus:ring-2 focus:ring-secondary-rose focus:border-transparent transition-all"
                   placeholder="••••••••"
                 />
                 <button
@@ -176,7 +181,7 @@ export default function SignupPage() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
-                className="w-full px-4 py-3 border border-neutral-gray rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary-rose focus:border-transparent transition-all"
+                className="w-full px-4 py-3 border border-neutral-gray rounded-none focus:outline-none focus:ring-2 focus:ring-secondary-rose focus:border-transparent transition-all"
                 placeholder="••••••••"
               />
             </div>
@@ -185,7 +190,7 @@ export default function SignupPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full bg-primary-maroon text-primary hover:text-neutral-light py-3 rounded-lg hover:bg-primary-burgundy transition-all duration-300 shadow-md disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 font-medium"
+              className="w-full bg-primary-maroon text-white bg-primary-dark hover:text-neutral-light py-3 rounded-none hover:bg-primary-burgundy transition-all duration-300 shadow-md disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 font-medium"
             >
               {isLoading ? 'Creating account...' : 'Create Account'}
             </button>

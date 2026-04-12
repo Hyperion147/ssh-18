@@ -75,10 +75,10 @@ Create components that reflect the elegance and sophistication of handcrafted je
 ### Buttons
 ```tsx
 // Primary Button
-className="bg-[#5C2E2E] text-cream px-6 py-3 rounded-lg hover:bg-[#6B3838] transition-all duration-300 hover:scale-105 shadow-md"
+className="bg-[#5C2E2E] text-cream px-6 py-3 rounded-none hover:bg-[#6B3838] transition-all duration-300 hover:scale-105 shadow-md"
 
 // Secondary Button
-className="border-2 border-[#C9A393] text-[#5C2E2E] px-6 py-3 rounded-lg hover:bg-[#C9A393] hover:text-cream transition-all duration-300"
+className="border-2 border-[#C9A393] text-[#5C2E2E] px-6 py-3 rounded-none hover:bg-[#C9A393] hover:text-cream transition-all duration-300"
 ```
 
 ### Cards

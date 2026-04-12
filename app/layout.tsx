@@ -1,21 +1,22 @@
 import type { Metadata } from "next";
-import { Manrope, Playfair_Display, Geist, Cormorant_Garamond } from "next/font/google";
+import { Manrope, Cinzel_Decorative, Geist, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
+import WishlistProvider from "./components/WishlistProvider";
 import { cn } from "@/lib/utils";
 
-const geist = Geist({subsets:['latin'],variable:'--font-sans'});
+const geist = Geist({ subsets: ['latin'], variable: '--font-sans' });
 
 const manrope = Manrope({
   variable: "--font-manrope",
   subsets: ["latin"],
 });
 
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
+const cinzel = Cinzel_Decorative({
+  variable: "--font-cinzel",
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
+  weight: ["400", "700", "900"],
 });
 
 const cormorant = Cormorant_Garamond({
@@ -41,14 +42,16 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={cn("h-full", "antialiased", manrope.variable, playfair.variable, cormorant.variable, "font-sans", geist.variable)}
+      className={cn("h-full", "antialiased", manrope.variable, cinzel.variable, cormorant.variable, "font-sans", geist.variable)}
     >
       <body className="min-h-full flex flex-col overflow-x-hidden bg-neutral-cream">
-        <Navbar />
-        <main className="flex-1">
-          {children}
-        </main>
-        <Footer />
+        <WishlistProvider>
+          <Navbar />
+          <main className="flex-1">
+            {children}
+          </main>
+          <Footer />
+        </WishlistProvider>
       </body>
     </html>
   );

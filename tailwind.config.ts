@@ -43,8 +43,8 @@ const config: Config = {
       },
       fontFamily: {
         sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
-        serif: ['var(--font-serif)', 'Georgia', 'serif'],
-        display: ['var(--font-display)', 'Georgia', 'serif'],
+        serif: ['var(--font-cinzel)', 'Georgia', 'serif'],
+        display: ['var(--font-cinzel)', 'Georgia', 'serif'],
       },
       spacing: {
         xs: 'var(--spacing-xs)',

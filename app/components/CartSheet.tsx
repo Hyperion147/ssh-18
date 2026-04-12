@@ -68,7 +68,7 @@ export default function CartSheet({ isOpen, onClose }: CartSheetProps) {
                   <p className="text-sm text-primary-burgundy mb-6">Add some beautiful pieces to get started</p>
                   <button
                     onClick={onClose}
-                    className="bg-primary-maroon text-neutral-light px-6 py-3 rounded-lg hover:bg-primary-burgundy transition-all duration-300 hover:scale-105 shadow-md"
+                    className="bg-primary-maroon text-neutral-light px-6 py-3 rounded-none hover:bg-primary-burgundy bg-primary-dark transition-all duration-300 hovershadow-md"
                   >
                     Continue Shopping
                   </button>
@@ -79,9 +79,9 @@ export default function CartSheet({ isOpen, onClose }: CartSheetProps) {
                     <motion.div
                       key={item.id}
                       layout
-                      className="flex gap-4 bg-neutral-cream rounded-xl p-4 border border-neutral-gray"
+                      className="flex gap-4 bg-neutral-cream rounded-none p-4 border border-neutral-gray"
                     >
-                      <div className="relative h-24 w-24 shrink-0 rounded-lg overflow-hidden">
+                      <div className="relative h-24 w-24 shrink-0 rounded-none overflow-hidden">
                         {item.image ? (
                           <Image src={item.image} alt={item.name} fill className="object-cover" />
                         ) : null}
@@ -143,7 +143,7 @@ export default function CartSheet({ isOpen, onClose }: CartSheetProps) {
                 <Link
                   href="/checkout"
                   onClick={onClose}
-                  className="block w-full bg-primary-maroon text-neutral-light text-center py-3 rounded-lg hover:bg-primary-burgundy/50 transition-all duration-300 shadow-md font-medium"
+                  className="block w-full bg-primary-dark text-white text-center py-3 rounded-none hover:bg-primary-burgundy/50 transition-all duration-300 shadow-md font-medium"
                 >
                   Proceed to Checkout
                 </Link>

@@ -512,7 +512,7 @@ export default function Navbar() {
                   <Link
                     href="/profile"
                     onClick={closeMenus}
-                    className="flex items-center gap-3 py-3 px-4 rounded-xl border border-primary/12 bg-white text-primary-dark text-sm font-medium"
+                    className="flex items-center gap-3 py-3 px-4 rounded-md border border-primary/12 bg-white text-primary-dark text-sm font-medium"
                   >
                     <ProfileIcon className="h-4 w-4" />
                     My Account
@@ -528,7 +528,7 @@ export default function Navbar() {
                 )}
                 <button
                   onClick={() => { closeMenus(); setIsCartOpen(true); }}
-                  className="flex items-center gap-3 py-3 px-4 rounded-xl border border-primary/12 bg-white text-primary-dark text-sm font-medium"
+                  className="flex items-center gap-3 py-3 px-4 rounded-md border border-primary/12 bg-white text-primary-dark text-sm font-medium"
                 >
                   <CartIcon className="h-4 w-4" />
                   Cart

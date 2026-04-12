@@ -1,15 +1,20 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuthStore } from '@/app/store/useAuthStore';
-import { authService } from '@/app/services/auth.service';
 import type { LoginCredentials } from '@/app/types/auth';
+import { authService } from '@/app/services/auth.service';
 
 export default function LoginPage() {
   const router = useRouter();
-  const { login, isLoading, error, clearError } = useAuthStore();
+  const { login, isLoading, error, clearError, isAuthenticated } = useAuthStore();
+
+  // Redirect already-authenticated users away
+  useEffect(() => {
+    if (isAuthenticated) router.replace('/');
+  }, [isAuthenticated, router]);
   
   const [credentials, setCredentials] = useState<LoginCredentials>({
     email: '',
@@ -62,7 +67,7 @@ export default function LoginPage() {
           </h2>
 
           {error && (
-            <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+            <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-none">
               <p className="text-red-600 text-sm">{error}</p>
             </div>
           )}
@@ -83,7 +88,7 @@ export default function LoginPage() {
                 value={credentials.email}
                 onChange={handleChange}
                 required
-                className="w-full px-4 py-3 border border-neutral-gray rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary-rose focus:border-transparent transition-all"
+                className="w-full px-4 py-3 border border-neutral-gray rounded-none focus:outline-none focus:ring-2 focus:ring-secondary-rose focus:border-transparent transition-all"
                 placeholder="you@example.com"
               />
             </div>
@@ -104,7 +109,7 @@ export default function LoginPage() {
                   value={credentials.password}
                   onChange={handleChange}
                   required
-                  className="w-full px-4 py-3 border border-neutral-gray rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary-rose focus:border-transparent transition-all"
+                  className="w-full px-4 py-3 border border-neutral-gray rounded-none focus:outline-none focus:ring-2 focus:ring-secondary-rose focus:border-transparent transition-all"
                   placeholder="••••••••"
                 />
                 <button
@@ -140,7 +145,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full bg-primary-maroon text-primary hover:text-neutral-light py-3 rounded-lg hover:bg-primary-burgundy transition-all duration-300 shadow-md disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 font-medium"
+              className="w-full bg-primary-maroon text-white hover:text-neutral-light py-3 rounded-none hover:bg-primary-burgundy transition-all duration-300 shadow-md disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 font-medium"
             >
               {isLoading ? 'Signing in...' : 'Sign In'}
             </button>
@@ -160,7 +165,7 @@ export default function LoginPage() {
           <button
             type="button"
             onClick={handleGoogleLogin}
-            className="w-full flex items-center justify-center gap-3 px-4 py-3 border border-neutral-gray rounded-lg hover:bg-neutral-cream transition-colors"
+            className="w-full flex items-center justify-center gap-3 px-4 py-3 border border-neutral-gray rounded-none hover:bg-neutral-cream transition-colors"
           >
             <svg className="w-5 h-5" viewBox="0 0 24 24">
               <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>

@@ -1,27 +1,50 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'motion/react';
 import { useProductStore } from '@/app/store/useProductStore';
 import { useCartStore } from '@/app/store/useCartStore';
+import WishlistButton from '@/app/components/WishlistButton';
 
 export default function ProductDetailPage() {
   const params = useParams();
   const router = useRouter();
-  const { products } = useProductStore();
-  const { addItem, items } = useCartStore();
-  
+  const { products, isLoading, fetchProducts } = useProductStore();
+  const { addItem, items, updateQuantity } = useCartStore();
+
+  // Fetch products if the store is empty (e.g. hard refresh directly on this URL)
+  useEffect(() => {
+    if (products.length === 0) fetchProducts();
+  }, [products.length, fetchProducts]);
+
   const product = products.find(p => p.id === params.id);
-  
+
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
-  const [quantity, setQuantity] = useState(1);
   const [expandedSection, setExpandedSection] = useState<string | null>(null);
   const [isAdding, setIsAdding] = useState(false);
-  
-  // Check if product is already in cart
-  const isInCart = product ? items.some(item => item.id === product.id) : false;
+
+  const cartItem = product ? items.find(i => i.id === product.id) : undefined;
+  const isInCart = !!cartItem;
+  // quantity is always driven by the cart if item is in cart
+  const quantity = cartItem?.quantity ?? 1;
+
+  const setQuantity = (val: number) => {
+    if (!product) return;
+    if (isInCart) {
+      updateQuantity(product.id, val);
+    }
+  };
+
+  if (isLoading || (!product && products.length === 0)) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-neutral-cream">
+        <div className="w-12 h-12 border-4 border-secondary-rose border-t-primary-maroon rounded-full animate-spin" />
+      </div>
+    );
+  }
+
   if (!product) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -43,25 +66,18 @@ export default function ProductDetailPage() {
   };
 
   const handleAddToCart = () => {
-    if (!product || product.stock === 0 || isInCart) return;
-    
+    if (!product || product.stock === 0) return;
+
     setIsAdding(true);
-    
-    // Add item once with quantity 1
     addItem({
       id: product.id,
       name: product.name,
       price: product.price,
       image: product.images[0],
       category: product.category,
+      quantity,
     });
-    
-    // Show success feedback
-    setTimeout(() => {
-      setIsAdding(false);
-      // Reset quantity after adding
-      setQuantity(1);
-    }, 500);
+    setTimeout(() => setIsAdding(false), 500);
   };
 
   return (
@@ -167,19 +183,20 @@ export default function ProductDetailPage() {
               <div className="flex items-center gap-4">
                 <button
                   onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                  className="w-12 h-12  border-2 border-neutral-gray/30 flex items-center justify-center text-neutral-dark hover:border-neutral-dark/40 transition-colors"
+                  disabled={quantity <= 1}
+                  className="w-12 h-12 border-2 border-neutral-gray/30 flex items-center justify-center text-neutral-dark hover:border-neutral-dark/40 transition-colors disabled:opacity-40"
                 >
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 12H4" />
                   </svg>
                 </button>
-                <span className="text-lg font-semibold text-neutral-dark min-w-[3rem] text-center">
+                <span className="text-lg font-semibold text-neutral-dark min-w-12 text-center">
                   {quantity}
                 </span>
                 <button
                   onClick={() => setQuantity(Math.min(product.stock, quantity + 1))}
                   disabled={quantity >= product.stock}
-                  className="w-12 h-12  border-2 border-neutral-gray/30 flex items-center justify-center text-neutral-dark hover:border-neutral-dark/40 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-12 h-12 border-2 border-neutral-gray/30 flex items-center justify-center text-neutral-dark hover:border-neutral-dark/40 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -193,17 +210,22 @@ export default function ProductDetailPage() {
               )}
             </motion.div>
 
-            {/* Add to Cart Button */}
-            <motion.button
+            {/* Add to Cart + Wishlist */}
+            <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 }}
-              onClick={handleAddToCart}
-              disabled={product.stock === 0 || isAdding || isInCart}
-              className="w-full bg-primary-dark text-white py-5 font-bold text-base tracking-wide hover:bg-primary-dark/90 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl"
+              className="flex gap-3"
             >
-              {isAdding ? 'ADDING...' : isInCart ? 'ALREADY IN CART' : product.stock === 0 ? 'OUT OF STOCK' : 'ADD TO CART'}
-            </motion.button>
+              <button
+                onClick={handleAddToCart}
+                disabled={product.stock === 0 || isAdding}
+                className="flex-1 bg-primary-dark text-white py-5 font-bold text-base tracking-wide hover:bg-primary-dark/90 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl"
+              >
+                {isAdding ? 'ADDING...' : isInCart ? 'UPDATE CART' : product.stock === 0 ? 'OUT OF STOCK' : 'ADD TO CART'}
+              </button>
+              <WishlistButton productId={product.id} variant="pill" />
+            </motion.div>
 
             {/* Expandable Sections */}
             <motion.div

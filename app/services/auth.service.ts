@@ -82,6 +82,11 @@ class AuthService {
    */
   async getCurrentUser(): Promise<User | null> {
     try {
+      // First check if a local session exists — avoids a network call when there's no session
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return null;
+
+      // Validate the session token with Supabase
       const { data: { user }, error } = await supabase.auth.getUser();
 
       if (error) throw error;

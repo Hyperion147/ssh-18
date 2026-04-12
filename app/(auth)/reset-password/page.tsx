@@ -92,7 +92,7 @@ function ResetPasswordForm() {
           </h2>
 
           {error && (
-            <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+            <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-none">
               <p className="text-red-600 text-sm">{error}</p>
             </div>
           )}
@@ -114,7 +114,7 @@ function ResetPasswordForm() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  className="w-full px-4 py-3 border border-neutral-gray rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary-rose focus:border-transparent transition-all"
+                  className="w-full px-4 py-3 border border-neutral-gray rounded-none focus:outline-none focus:ring-2 focus:ring-secondary-rose focus:border-transparent transition-all"
                   placeholder="••••••••"
                 />
                 <button
@@ -154,7 +154,7 @@ function ResetPasswordForm() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
-                className="w-full px-4 py-3 border border-neutral-gray rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary-rose focus:border-transparent transition-all"
+                className="w-full px-4 py-3 border border-neutral-gray rounded-none focus:outline-none focus:ring-2 focus:ring-secondary-rose focus:border-transparent transition-all"
                 placeholder="••••••••"
               />
             </div>
@@ -163,7 +163,7 @@ function ResetPasswordForm() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full bg-primary-maroon text-neutral-light py-3 rounded-lg hover:bg-primary-burgundy transition-all duration-300 hover:scale-105 shadow-md disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 font-medium"
+              className="w-full bg-primary-maroon text-neutral-light py-3 rounded-none hover:bg-primary-burgundy transition-all duration-300 hover:scale-105 shadow-md disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 font-medium"
             >
               {isLoading ? 'Resetting...' : 'Reset Password'}
             </button>

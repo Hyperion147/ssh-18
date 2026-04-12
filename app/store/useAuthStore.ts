@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { User, AuthState, LoginCredentials, SignupCredentials } from '../types/auth';
 import { authService } from '../services/auth.service';
+import { supabase } from '../lib/supabase';
 
 interface AuthStore extends AuthState {
   setUser: (user: User | null) => void;
@@ -12,22 +13,20 @@ interface AuthStore extends AuthState {
   logout: () => Promise<void>;
   checkAuth: () => Promise<void>;
   clearError: () => void;
+  _initialized: boolean;
 }
 
 export const useAuthStore = create<AuthStore>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       user: null,
       isAuthenticated: false,
-      isLoading: false,
+      isLoading: true,
       error: null,
+      _initialized: false,
 
       setUser: (user) =>
-        set({
-          user,
-          isAuthenticated: !!user,
-          error: null,
-        }),
+        set({ user, isAuthenticated: !!user, error: null }),
 
       setLoading: (loading) => set({ isLoading: loading }),
 
@@ -39,17 +38,9 @@ export const useAuthStore = create<AuthStore>()(
         set({ isLoading: true, error: null });
         try {
           const user = await authService.login(credentials);
-          set({
-            user,
-            isAuthenticated: true,
-            isLoading: false,
-            error: null,
-          });
+          set({ user, isAuthenticated: true, isLoading: false, error: null });
         } catch (error: any) {
-          set({
-            error: error.message || 'Login failed',
-            isLoading: false,
-          });
+          set({ error: error.message || 'Login failed', isLoading: false });
           throw error;
         }
       },
@@ -58,17 +49,9 @@ export const useAuthStore = create<AuthStore>()(
         set({ isLoading: true, error: null });
         try {
           const user = await authService.signup(credentials);
-          set({
-            user,
-            isAuthenticated: true,
-            isLoading: false,
-            error: null,
-          });
+          set({ user, isAuthenticated: true, isLoading: false, error: null });
         } catch (error: any) {
-          set({
-            error: error.message || 'Signup failed',
-            isLoading: false,
-          });
+          set({ error: error.message || 'Signup failed', isLoading: false });
           throw error;
         }
       },
@@ -77,35 +60,21 @@ export const useAuthStore = create<AuthStore>()(
         set({ isLoading: true });
         try {
           await authService.logout();
-          set({
-            user: null,
-            isAuthenticated: false,
-            isLoading: false,
-            error: null,
-          });
+          set({ user: null, isAuthenticated: false, isLoading: false, error: null });
         } catch (error: any) {
-          set({
-            error: error.message || 'Logout failed',
-            isLoading: false,
-          });
+          set({ error: error.message || 'Logout failed', isLoading: false });
         }
       },
 
+      // Only used for the initial bootstrap — not called on every mount
       checkAuth: async () => {
+        if (get()._initialized) return;
         set({ isLoading: true });
         try {
           const user = await authService.getCurrentUser();
-          set({
-            user,
-            isAuthenticated: !!user,
-            isLoading: false,
-          });
-        } catch (error) {
-          set({
-            user: null,
-            isAuthenticated: false,
-            isLoading: false,
-          });
+          set({ user, isAuthenticated: !!user, isLoading: false, _initialized: true });
+        } catch {
+          set({ user: null, isAuthenticated: false, isLoading: false, _initialized: true });
         }
       },
     }),
