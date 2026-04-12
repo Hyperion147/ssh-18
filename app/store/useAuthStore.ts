@@ -64,6 +64,16 @@ export const useAuthStore = create<AuthStore>()(
             isLoading: false,
             error: null,
           });
+
+          // Send welcome email (non-blocking)
+          fetch('/api/auth/welcome', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: credentials.email,
+              name: credentials.name,
+            }),
+          }).catch((err) => console.error('Failed to send welcome email:', err));
         } catch (error: any) {
           set({
             error: error.message || 'Signup failed',

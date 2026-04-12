@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { db } from '@/app/db';
 import { orders, orderItems } from '@/app/db/schema';
+import { sendOrderConfirmationEmail } from '@/app/lib/email';
+import { createClient } from '@supabase/supabase-js';
 
 export interface CartItemPayload {
   id: string;
@@ -69,6 +71,51 @@ export async function POST(req: NextRequest) {
           priceAtPurchase: item.price.toString(),
         }))
       );
+    }
+
+    // 4. Get user email from Supabase
+    const supabase = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.SUPABASE_SERVICE_ROLE_KEY!
+    );
+    
+    const { data: userData, error: userError } = await supabase.auth.admin.getUserById(userId);
+    
+    if (userError) {
+      console.error('Failed to fetch user data:', userError);
+    }
+    
+    // 5. Send order confirmation email
+    if (userData?.user?.email) {
+      console.log('Sending order confirmation email to:', userData.user.email);
+      
+      const emailResult = await sendOrderConfirmationEmail({
+        customerEmail: userData.user.email,
+        customerName: userData.user.user_metadata?.name || userData.user.email.split('@')[0],
+        orderId: order.id.toString(),
+        orderDate: new Date().toLocaleDateString('en-IN', { 
+          year: 'numeric', 
+          month: 'long', 
+          day: 'numeric' 
+        }),
+        items: items.map(item => ({
+          name: item.name,
+          quantity: item.quantity,
+          price: item.price,
+          image: item.image,
+        })),
+        totalAmount,
+        shippingAddress,
+        paymentId: razorpay_payment_id,
+      });
+      
+      if (emailResult.success) {
+        console.log('Order confirmation email sent successfully');
+      } else {
+        console.error('Failed to send order confirmation email:', emailResult.error);
+      }
+    } else {
+      console.error('User email not found for userId:', userId);
     }
 
     return NextResponse.json({ verified: true, paymentId: razorpay_payment_id, orderId: order.id });
