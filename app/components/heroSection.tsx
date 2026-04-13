@@ -25,7 +25,7 @@ export default function HeroSection() {
           onLoadedMetadata={handleVideoLoad}
           className="w-full h-full object-cover opacity-60"
         >
-          <source src="/heroVideo.mp4" type="video/mp4" />
+          <source src="/heroVideo.webm" type="video/mp4" />
         </video>
       </div>
 
