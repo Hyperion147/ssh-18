@@ -1,0 +1,766 @@
+================================================================================
+ROSHNI CREATIONS — FULL PROJECT DOCUMENTATION
+================================================================================
+Last updated: April 2026
+Stack: Next.js 16 · Supabase · Drizzle ORM · Zustand · Tailwind CSS v4 · Razorpay · Resend
+================================================================================
+
+
+--------------------------------------------------------------------------------
+1. PROJECT OVERVIEW
+--------------------------------------------------------------------------------
+
+Roshni Creations is a full-stack e-commerce storefront for handcrafted jewellery.
+It is built with Next.js 16 (App Router), uses Supabase for authentication and
+the primary database, Drizzle ORM for type-safe schema management and migrations,
+Zustand for client-side state, Tailwind CSS v4 for styling, Razorpay for payment
+processing, and Resend for transactional emails.
+
+The design is editorial and motion-led, using Cinzel Decorative for display
+headings, Cormorant Garamond for serif accents, and Manrope for body text.
+Brand colours are built around deep maroon (#4A2424), rose gold (#C9A393), and
+warm cream (#F5F1ED).
+
+
+--------------------------------------------------------------------------------
+2. REPOSITORY STRUCTURE
+--------------------------------------------------------------------------------
+
+/
+├── app/                        Next.js App Router root
+│   ├── (auth)/                 Auth route group (no shared layout)
+│   │   ├── login/              Sign-in page
+│   │   ├── signup/             Sign-up page
+│   │   ├── forgot-password/    Password reset request page
+│   │   ├── reset-password/     New password entry page
+│   │   └── auth/callback/      OAuth redirect handler (GET route)
+│   ├── api/                    API route handlers
+│   │   ├── products/           GET  /api/products
+│   │   ├── user/               GET  /api/user  |  PATCH /api/user
+│   │   └── checkout/
+│   │       ├── create-order/   POST /api/checkout/create-order
+│   │       └── verify/         POST /api/checkout/verify
+│   ├── checkout/               Checkout page + success page
+│   ├── components/             Shared UI components
+│   ├── config/                 Brand theme tokens
+│   ├── db/                     Drizzle schema, client, seed script
+│   ├── hooks/                  Custom React hooks
+│   ├── lib/                    Supabase clients, axios, email templates
+│   ├── products/               Product listing + detail pages
+│   ├── profile/                User profile page
+│   ├── services/               Auth service, API service
+│   ├── store/                  Zustand stores
+│   ├── types/                  TypeScript interfaces
+│   ├── globals.css             Global styles + CSS custom properties
+│   ├── layout.tsx              Root layout (fonts, Navbar, Footer, WishlistProvider)
+│   ├── middleware.ts            Minimal (auth handled client-side)
+│   └── page.tsx                Homepage
+├── components/                 shadcn/ui components + demos
+├── drizzle/                    Generated migration files
+├── public/                     Static assets (hero video, SVGs)
+├── .env.example                Environment variable template
+├── drizzle.config.ts           Drizzle Kit configuration
+├── next.config.ts              Next.js configuration
+├── tailwind.config.ts          Tailwind theme extension
+└── package.json
+
+
+--------------------------------------------------------------------------------
+3. ENVIRONMENT VARIABLES
+--------------------------------------------------------------------------------
+
+Copy .env.example to .env and fill in all values before running the project.
+
+NEXT_PUBLIC_SUPABASE_URL          Supabase project URL
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY  Supabase anon/public key
+SUPABASE_SERVICE_ROLE_KEY         Supabase service role key (server-only)
+DATABASE_URL                      Postgres connection string (for Drizzle)
+NEXT_PUBLIC_RAZORPAY_KEY_ID       Razorpay publishable key
+RAZORPAY_SECRET_ID                Razorpay secret key (server-only)
+NEXT_PUBLIC_API_URL               Optional — defaults to /api
+NEXT_PUBLIC_SITE_URL              Production URL (used in emails)
+SUPPORT_EMAIL                     Support email address (used in emails)
+RESEND_API_KEY                    Resend API key for transactional email
+
+IMPORTANT: SUPABASE_SERVICE_ROLE_KEY and RAZORPAY_SECRET_ID must never be
+exposed to the browser. They are only used in API route handlers.
+
+
+--------------------------------------------------------------------------------
+4. DATABASE SCHEMA
+--------------------------------------------------------------------------------
+
+Managed by Drizzle ORM. Schema file: app/db/schema.ts
+Migrations output: drizzle/
+
+--- ENUMS ---
+
+order_status   : pending | processing | shipped | delivered | cancelled
+payment_status : unpaid  | paid       | refunded | failed
+
+--- TABLES ---
+
+users
+  id          uuid  PK  default random
+  full_name   varchar(256)  NOT NULL
+  email       varchar(256)  NOT NULL  UNIQUE
+  created_at  timestamp     NOT NULL  default now()
+
+  NOTE: This table mirrors auth.users from Supabase Auth. A database trigger
+  (handle_new_user) automatically inserts a row here whenever a new user signs
+  up via Supabase Auth. The trigger must be created manually in Supabase SQL
+  editor (see Section 10 — Supabase Setup).
+
+wallets
+  id          uuid  PK
+  user_id     uuid  FK -> users.id  UNIQUE  NOT NULL
+  balance     numeric(12,2)  default 0.00
+  currency    varchar(3)     default 'INR'
+  updated_at  timestamp
+
+products
+  id          varchar(50)  PK  (e.g. "prod_001")
+  name        varchar(256) NOT NULL
+  description text
+  price       numeric(12,2) NOT NULL
+  category    varchar(100)  NOT NULL
+  rating      numeric(3,1)  default 0.0
+  stock       integer       default 0
+  is_featured boolean       default false
+  created_at  timestamp     NOT NULL
+
+product_images
+  id          uuid  PK
+  product_id  varchar(50)  FK -> products.id  ON DELETE CASCADE
+  url         text  NOT NULL
+  position    integer  default 0  (0 = primary image)
+
+site_config
+  key         varchar(100)  PK
+  value       text  NOT NULL
+  (used to store logo URL under key = 'logo')
+
+cart_items
+  id          uuid  PK
+  user_id     uuid  FK -> users.id
+  product_id  varchar(50)  FK -> products.id
+  quantity    integer  default 1
+
+orders
+  id                  uuid  PK
+  user_id             uuid  FK -> users.id
+  total_amount        numeric(12,2)
+  order_status        order_status  default 'pending'
+  payment_status      payment_status  default 'unpaid'
+  shipping_address    text
+  razorpay_order_id   varchar(100)
+  razorpay_payment_id varchar(100)
+  created_at          timestamp
+
+order_items
+  id                uuid  PK
+  order_id          uuid  FK -> orders.id
+  product_id        varchar(50)  FK -> products.id
+  quantity          integer
+  price_at_purchase numeric(12,2)
+
+wishlists
+  id          uuid  PK
+  user_id     uuid  FK -> users.id
+  product_id  varchar(50)  FK -> products.id
+  added_at    timestamp  default now()
+
+--- DRIZZLE COMMANDS ---
+
+  pnpm drizzle-kit generate    Generate migration from schema changes
+  pnpm drizzle-kit migrate     Apply pending migrations
+  pnpm drizzle-kit studio      Open Drizzle Studio (visual DB browser)
+
+
+--------------------------------------------------------------------------------
+5. AUTHENTICATION
+--------------------------------------------------------------------------------
+
+Authentication is handled entirely by Supabase Auth. The app uses the
+@supabase/supabase-js v2 client.
+
+--- FLOWS ---
+
+Email/Password Sign Up
+  1. User submits signup form (name, email, password)
+  2. authService.signup() calls supabase.auth.signUp()
+  3. Supabase creates a user in auth.users
+  4. The handle_new_user trigger creates a matching row in public.users
+  5. useAuthStore sets user + isAuthenticated = true
+  6. A welcome email is sent via /api/auth/welcome (non-blocking)
+
+Email/Password Sign In
+  1. User submits login form
+  2. authService.login() calls supabase.auth.signInWithPassword()
+  3. Supabase returns a session with access + refresh tokens
+  4. Tokens are persisted to localStorage by the Supabase client
+  5. useAuthStore sets user + isAuthenticated = true
+
+Google OAuth
+  1. User clicks "Continue with Google"
+  2. authService.signInWithProvider('google') calls supabase.auth.signInWithOAuth()
+  3. User is redirected to Google, then back to /auth/callback
+  4. The callback route exchanges the code for a session
+  5. User is redirected to homepage
+
+Password Reset
+  1. User requests reset at /forgot-password
+  2. Supabase sends a reset email with a link to /reset-password
+  3. User sets a new password via supabase.auth.updateUser()
+
+Sign Out
+  1. authService.logout() calls supabase.auth.signOut()
+  2. Session is cleared from localStorage
+  3. useAuthStore clears user state
+  4. useWishlistStore is cleared
+
+--- SESSION MANAGEMENT ---
+
+useAuth hook (app/hooks/useAuth.ts):
+  - Calls checkAuth() once on first mount (guarded by _initialized flag)
+  - Subscribes to supabase.auth.onAuthStateChange for real-time session sync
+  - Handles SIGNED_IN, SIGNED_OUT, TOKEN_REFRESHED, USER_UPDATED events
+  - Unsubscribes on component unmount
+
+useAuthStore (app/store/useAuthStore.ts):
+  - Zustand store with persist middleware
+  - Persists: user, isAuthenticated (to localStorage under 'auth-storage')
+  - Does NOT persist: isLoading, error, _initialized
+
+--- PROTECTED ROUTES ---
+
+The profile page uses a useEffect redirect pattern:
+  if (!authLoading && !isAuthenticated) router.push('/login')
+
+Auth pages (login, signup) redirect away if already authenticated:
+  if (isAuthenticated) router.replace('/')
+
+The middleware (app/middleware.ts) is intentionally minimal — Supabase sessions
+are stored in localStorage which is inaccessible server-side, so all auth
+redirects are handled client-side.
+
+
+--------------------------------------------------------------------------------
+6. PAGES & ROUTES
+--------------------------------------------------------------------------------
+
+/                       Homepage
+  - Hero section with full-screen video background
+  - Dual image spotlight section (featured products)
+  - Catalog section (product grid preview)
+  - Animated navbar with Collections mega-menu
+
+/products               Product listing page
+  - Filterable by category (reads ?category= query param)
+  - Sortable: Featured, Price Low-High, Price High-Low, Name A-Z
+  - Wrapped in Suspense for useSearchParams compatibility
+
+/products/[id]          Product detail page
+  - 2x2 image grid
+  - Quantity selector (synced with cart)
+  - Add to Cart / Update Cart button
+  - Wishlist toggle button
+  - Expandable accordion: Description, Size & Fit, Shipping & Returns
+  - Fetches products on hard refresh if store is empty
+
+/checkout               Checkout page
+  - Delivery details form (name, phone, address)
+  - Order summary sidebar with cart items
+  - Razorpay payment integration
+  - On success: verifies payment, saves order, sends confirmation email
+
+/checkout/success       Order success page
+  - Displays order confirmation
+  - Clears cart
+
+/profile                User profile page (requires auth)
+  - Three tabs: Profile, Orders, Wishlist
+  - Profile tab: editable name/phone, order status breakdown, security
+  - Orders tab: full order history with status badges and item thumbnails
+  - Wishlist tab: grid of wishlisted products with remove action
+  - Sidebar: avatar, stats (orders, wishlist count, total spent, wallet balance)
+
+/login                  Sign-in page
+/signup                 Sign-up page
+/forgot-password        Password reset request
+/reset-password         New password entry (after email link)
+
+
+--------------------------------------------------------------------------------
+7. API ROUTES
+--------------------------------------------------------------------------------
+
+GET  /api/products
+  Returns all products with their images and the site logo.
+  Uses Drizzle ORM to query the database.
+  ISR revalidation: 60 seconds.
+  Response: { products: Product[], logo: string }
+
+GET  /api/user
+  Returns the authenticated user's profile.
+  Requires Authorization: Bearer <token> header.
+  Uses Supabase service role to validate the token.
+
+PATCH /api/user
+  Updates user metadata (name, avatar).
+  Requires Authorization: Bearer <token> header.
+  Uses supabase.auth.admin.updateUserById().
+
+POST /api/checkout/create-order
+  Creates a Razorpay order.
+  Body: { amount: number, currency?: string, receipt?: string }
+  Returns the Razorpay order object (id, amount, currency).
+
+POST /api/checkout/verify
+  Verifies Razorpay payment signature using HMAC-SHA256.
+  On success:
+    1. Inserts order record into the database
+    2. Inserts order_items records
+    3. Fetches user email via Supabase admin API
+    4. Sends order confirmation email via Resend
+  Body: { razorpay_order_id, razorpay_payment_id, razorpay_signature,
+          userId, totalAmount, shippingAddress, items[] }
+  Returns: { verified: boolean, paymentId: string, orderId: string }
+
+GET  /auth/callback
+  OAuth redirect handler. Exchanges the auth code for a Supabase session.
+  Redirects to / on success.
+
+
+--------------------------------------------------------------------------------
+8. STATE MANAGEMENT (ZUSTAND STORES)
+--------------------------------------------------------------------------------
+
+--- useAuthStore (app/store/useAuthStore.ts) ---
+Persisted to localStorage ('auth-storage').
+Persisted fields: user, isAuthenticated
+
+State:
+  user              User | null
+  isAuthenticated   boolean
+  isLoading         boolean
+  error             string | null
+  _initialized      boolean  (prevents checkAuth from running more than once)
+
+Actions:
+  login(credentials)    Sign in with email/password
+  signup(credentials)   Create account + trigger welcome email
+  logout()              Sign out and clear state
+  checkAuth()           Bootstrap auth from existing session (runs once)
+  setUser / setLoading / setError / clearError
+
+--- useCartStore (app/store/useCartStore.ts) ---
+Persisted to localStorage ('cart').
+
+State:
+  items   CartItem[]
+
+Actions:
+  addItem(item)              Add item or update quantity if already present
+  removeItem(id)             Remove item by product ID
+  updateQuantity(id, qty)    Update quantity; removes item if qty <= 0
+  clearCart()                Empty the cart
+  totalCount()               Sum of all item quantities
+  totalPrice()               Sum of (price * quantity) for all items
+
+CartItem shape: { id, name, price, quantity, image, category }
+
+--- useProductStore (app/store/useProductStore.ts) ---
+NOT persisted (in-memory only).
+
+State:
+  products    Product[]
+  logo        string
+  isLoading   boolean
+  error       string | null
+
+Actions:
+  fetchProducts()   Fetches products + images + logo from Supabase in parallel
+
+Product shape: { id, name, price, category, images[], description,
+                 rating, stock, isFeatured, createdAt }
+
+--- useWishlistStore (app/store/useWishlistStore.ts) ---
+NOT persisted. Initialised by WishlistProvider on auth.
+
+State:
+  ids             Set<string>         product IDs currently wishlisted
+  wishlistRowIds  Map<string,string>  productId -> wishlist table row ID
+  isLoading       boolean
+
+Actions:
+  fetchWishlist(userId)         Load wishlist from Supabase
+  toggle(userId, productId)     Add or remove with optimistic UI + rollback
+  has(productId)                Returns boolean (used for heart button state)
+  clear()                       Called on logout
+
+
+--------------------------------------------------------------------------------
+9. CUSTOM HOOKS
+--------------------------------------------------------------------------------
+
+useAuth (app/hooks/useAuth.ts)
+  Bootstraps auth on first mount and subscribes to Supabase auth state changes.
+  Returns: { user, isAuthenticated, isLoading, error, logout, clearError }
+
+useProfile (app/hooks/useProfile.ts)
+  Fetches orders, wishlist items, and wallet balance in parallel from Supabase.
+  Computes stats: totalOrders, totalSpent, wishlistCount, walletBalance,
+  ordersByStatus breakdown.
+  Returns: { orders, wishlistItems, stats, isLoading, error, refetch,
+             updateProfile, removeFromWishlist }
+
+useWishlistInit (app/hooks/useWishlist.ts)
+  Initialises the wishlist store when the user is authenticated.
+  Clears the store on logout. Used inside WishlistProvider.
+
+useProducts (app/hooks/useProducts.ts)
+  Thin wrapper around useProductStore.fetchProducts().
+
+
+--------------------------------------------------------------------------------
+10. COMPONENTS
+--------------------------------------------------------------------------------
+
+Navbar (app/components/Navbar.tsx)
+  Fixed top navigation bar.
+  - Transparent on homepage hero, solid on scroll or other pages
+  - Desktop: pill nav with Collections mega-menu dropdown
+  - Collections mega-menu: category quick links (/products?category=<slug>),
+    Quick Links section, promo card with "View all designs" -> /products
+  - Mobile: hamburger menu with full-screen overlay
+  - Cart icon with item count badge
+  - Profile icon (links to /profile if authenticated, /login otherwise)
+  - Logo with brand name
+
+CartSheet (app/components/CartSheet.tsx)
+  Slide-out cart drawer from the right.
+  - Lists all cart items with image, name, category, quantity controls
+  - Quantity +/- buttons call updateQuantity from useCartStore
+  - Remove button per item
+  - Subtotal, shipping (free), total
+  - "Proceed to Checkout" link to /checkout
+
+ProductCard (app/components/ProductCard.tsx)
+  Used in product grids.
+  - Hover: swaps to second product image
+  - Featured badge (top-left, visible on hover)
+  - Stock badge: "X LEFT" or "SOLD OUT" (top-right)
+  - Wishlist heart button (top-right, below stock badge)
+  - "ADD TO CART" quick-add button (appears on hover)
+  - Product name, rating stars, price
+
+WishlistButton (app/components/WishlistButton.tsx)
+  Two variants:
+  - 'icon'  : small square heart button (used on ProductCard)
+  - 'pill'  : heart + label button (used on product detail page)
+  Redirects to /login if user is not authenticated.
+  Optimistic toggle with animated heart icon.
+
+WishlistProvider (app/components/WishlistProvider.tsx)
+  Client component mounted in the root layout.
+  Calls useWishlistInit() to load the wishlist when the user is authenticated.
+
+ProtectedRoute (app/components/ProtectedRoute.tsx)
+  Wrapper component that redirects to /login if not authenticated.
+  Shows a loading spinner while auth state is resolving.
+
+HeroSection (app/components/heroSection.tsx)
+  Full-screen video hero with brand name overlay.
+
+CatalogSection (app/components/CatalogSection.tsx)
+  Animated product grid section used on the homepage.
+
+DualImageSection (app/components/DualImageSection.tsx)
+  Two-column editorial layout showcasing featured products.
+
+Footer (app/components/Footer.tsx)
+  Site footer with brand info and links.
+
+
+--------------------------------------------------------------------------------
+11. SERVICES
+--------------------------------------------------------------------------------
+
+AuthService (app/services/auth.service.ts)
+  Class wrapping all Supabase Auth calls.
+  Methods:
+    signup(credentials)           supabase.auth.signUp()
+    login(credentials)            supabase.auth.signInWithPassword()
+    logout()                      supabase.auth.signOut()
+    getCurrentUser()              getSession() then getUser()
+    requestPasswordReset(email)   supabase.auth.resetPasswordForEmail()
+    updatePassword(request)       supabase.auth.updateUser()
+    signInWithProvider(provider)  supabase.auth.signInWithOAuth()
+
+ApiService (app/services/api.service.ts)
+  Class wrapping axios calls to internal API routes.
+  Methods: getUserProfile, updateUserProfile, getUserOrders, createOrder,
+           getOrderById, get, post, put, patch, delete
+
+
+--------------------------------------------------------------------------------
+12. EMAIL SYSTEM
+--------------------------------------------------------------------------------
+
+Provider: Resend (resend.com)
+Template file: app/lib/email.html (reference/preview only)
+Logic file: app/lib/email.ts
+
+Two email types:
+
+Order Confirmation (sendOrderConfirmationEmail)
+  Triggered by: POST /api/checkout/verify after successful payment
+  Contains: customer name, order ID, order date, payment reference,
+            itemised order table, total, shipping address, CTA to /profile
+
+Welcome Email (sendWelcomeEmail)
+  Triggered by: useAuthStore.signup() via POST /api/auth/welcome (non-blocking)
+  Contains: customer name, brand intro, feature highlights, CTA to /products
+
+Both emails use:
+  - Cormorant Garamond + Manrope fonts (Google Fonts)
+  - Brand colours: #4A2424 header/footer, #5C2E2E hero, #C9A393 accents,
+    #F5F1ED backgrounds
+  - Dynamic values from NEXT_PUBLIC_SITE_URL and SUPPORT_EMAIL env vars
+
+
+--------------------------------------------------------------------------------
+13. PAYMENT FLOW (RAZORPAY)
+--------------------------------------------------------------------------------
+
+1. User fills in delivery details on /checkout and clicks "Pay"
+2. Client calls POST /api/checkout/create-order with the cart total
+3. Server creates a Razorpay order and returns { id, amount, currency }
+4. Client opens the Razorpay payment modal with the order details
+5. User completes payment (card, UPI, netbanking, etc.)
+6. Razorpay calls the client's success handler with:
+     razorpay_order_id, razorpay_payment_id, razorpay_signature
+7. Client calls POST /api/checkout/verify with the above + cart data
+8. Server verifies the HMAC-SHA256 signature
+9. On valid signature: order + order_items are saved to the database
+10. Order confirmation email is sent via Resend
+11. Client receives { verified: true, orderId } and redirects to /checkout/success
+12. Cart is cleared
+
+Test credentials: use Razorpay test keys (rzp_test_...) and test card
+  4111 1111 1111 1111, any future expiry, any CVV.
+
+
+--------------------------------------------------------------------------------
+14. DESIGN SYSTEM
+--------------------------------------------------------------------------------
+
+--- COLOURS ---
+
+Primary:
+  --primary-maroon      #5C2E2E   Main brand colour
+  --primary-burgundy    #6B3838   Hover states
+  --primary-dark-brown  #4A2424   Dark text, headers
+
+Secondary:
+  --secondary-rose      #C9A393   Rose gold accents
+  --secondary-peach     #D4B5A5   Soft peach
+  --secondary-tan       #B89080   Warm tan
+
+Neutral:
+  --neutral-cream       #F5F1ED   Page background
+  --neutral-light-cream #FAF8F6   Card backgrounds
+  --neutral-warm-gray   #E8E4E0   Borders, dividers
+  --neutral-dark-gray   #4A4A4A   Body text
+
+--- TYPOGRAPHY ---
+
+Display headings : Cinzel Decorative (Google Fonts, weights 400/700/900)
+                   Applied via .display-font CSS class and font-serif Tailwind class
+Serif accents    : Cormorant Garamond (weights 300/400/600, normal + italic)
+Body text        : Manrope (variable font)
+UI / sans        : Geist (Next.js default)
+
+--- TAILWIND CUSTOM CLASSES ---
+
+.display-font       font-family: Cinzel Decorative
+.glass-panel        frosted glass surface (backdrop-blur + border)
+.shine-border       gradient border via pseudo-element
+.animate-fade-in    fade + slide up entrance animation
+.animate-shimmer    shimmer gradient animation
+.animate-scroll     scroll indicator dot animation
+.hide-scrollbar     hides scrollbar cross-browser
+
+--- CSS CUSTOM PROPERTIES ---
+
+All brand colours, spacing, border-radius, and shadow values are defined as
+CSS custom properties in app/globals.css and mapped to Tailwind utilities via
+the @theme inline block.
+
+
+--------------------------------------------------------------------------------
+15. SUPABASE SETUP REQUIREMENTS
+--------------------------------------------------------------------------------
+
+After creating a Supabase project and running Drizzle migrations, the following
+must be configured manually in the Supabase SQL editor:
+
+--- TRIGGER: sync auth users to public.users ---
+
+  -- Backfill existing users
+  INSERT INTO public.users (id, full_name, email, created_at)
+  SELECT id,
+         COALESCE(raw_user_meta_data->>'name', split_part(email, '@', 1)),
+         email, created_at
+  FROM auth.users
+  ON CONFLICT (id) DO NOTHING;
+
+  -- Trigger function
+  CREATE OR REPLACE FUNCTION public.handle_new_user()
+  RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+  BEGIN
+    INSERT INTO public.users (id, full_name, email, created_at)
+    VALUES (NEW.id,
+            COALESCE(NEW.raw_user_meta_data->>'name', split_part(NEW.email, '@', 1)),
+            NEW.email, NEW.created_at)
+    ON CONFLICT (id) DO NOTHING;
+    RETURN NEW;
+  END;
+  $$;
+
+  DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+  CREATE TRIGGER on_auth_user_created
+    AFTER INSERT ON auth.users
+    FOR EACH ROW EXECUTE PROCEDURE public.handle_new_user();
+
+--- RLS POLICIES: wishlists ---
+
+  ALTER TABLE public.wishlists ENABLE ROW LEVEL SECURITY;
+
+  CREATE POLICY "Users can view own wishlist"
+    ON public.wishlists FOR SELECT USING (auth.uid() = user_id);
+
+  CREATE POLICY "Users can add to wishlist"
+    ON public.wishlists FOR INSERT WITH CHECK (auth.uid() = user_id);
+
+  CREATE POLICY "Users can remove from wishlist"
+    ON public.wishlists FOR DELETE USING (auth.uid() = user_id);
+
+--- GOOGLE OAUTH ---
+
+  Enable Google provider in Supabase Dashboard:
+  Authentication > Providers > Google
+  Add your Google OAuth client ID and secret.
+  Add the Supabase callback URL to your Google OAuth app's allowed redirect URIs.
+
+
+--------------------------------------------------------------------------------
+16. GETTING STARTED (LOCAL DEVELOPMENT)
+--------------------------------------------------------------------------------
+
+Prerequisites: Node.js 20+, pnpm
+
+1. Clone the repository
+2. Install dependencies:
+     pnpm install
+
+3. Copy environment variables:
+     cp .env.example .env
+   Fill in all values (see Section 3)
+
+4. Run database migrations:
+     pnpm drizzle-kit migrate
+
+5. (Optional) Seed the database:
+     pnpm tsx app/db/seed.ts
+
+6. Run the development server:
+     pnpm dev
+
+7. Open http://localhost:3000
+
+--- USEFUL SCRIPTS ---
+
+  pnpm dev              Start development server (Next.js)
+  pnpm build            Production build
+  pnpm start            Start production server
+  pnpm lint             Run ESLint
+  pnpm drizzle-kit generate   Generate new migration
+  pnpm drizzle-kit migrate    Apply migrations
+  pnpm drizzle-kit studio     Open Drizzle Studio
+
+
+--------------------------------------------------------------------------------
+17. KNOWN PATTERNS & DECISIONS
+--------------------------------------------------------------------------------
+
+Auth session source of truth
+  The app uses supabase.auth.onAuthStateChange as the single source of truth
+  for session state. The Zustand store is updated reactively from this listener,
+  not by polling on every component mount. checkAuth() is guarded by an
+  _initialized flag so it only runs once per app lifecycle.
+
+Wishlist optimistic UI
+  The wishlist store applies changes to the local Set/Map immediately before
+  the Supabase call completes. If the call fails, the change is rolled back.
+  The WishlistButton subscribes to the ids Set directly (not the has() function)
+  to ensure React re-renders on state changes.
+
+Cart persistence
+  The cart is persisted to localStorage via Zustand persist middleware. It
+  survives page refreshes and browser restarts. The cart is NOT synced to the
+  database — it is client-side only.
+
+Product store
+  Products are NOT persisted. On a hard refresh to a product detail page
+  (/products/[id]), the store is empty. The detail page detects this and calls
+  fetchProducts() automatically, showing a spinner until data arrives.
+
+useSearchParams + Suspense
+  The products page uses useSearchParams() to read the ?category= query param.
+  Next.js requires this to be wrapped in a Suspense boundary. The page exports
+  a default component that wraps the inner ProductsContent in <Suspense>.
+
+Middleware
+  The middleware file is intentionally minimal. Supabase stores sessions in
+  localStorage which is inaccessible at the edge/server. All auth-based
+  redirects are handled client-side in page components and hooks.
+
+Email templates
+  Both email templates (order confirmation, welcome) are generated as inline-
+  styled HTML strings in app/lib/email.ts. The app/lib/email.html file is a
+  standalone preview/reference of the order confirmation template.
+
+
+--------------------------------------------------------------------------------
+18. DEPENDENCIES SUMMARY
+--------------------------------------------------------------------------------
+
+Runtime:
+  next                  16.2.3   App framework
+  react / react-dom     19.2.4   UI library
+  @supabase/supabase-js 2.x      Auth + database client
+  drizzle-orm           0.45.x   ORM for schema + queries
+  postgres              3.x      Postgres driver for Drizzle
+  zustand               5.x      Client state management
+  motion                12.x     Animation library (Framer Motion)
+  razorpay              2.x      Payment gateway SDK
+  resend                6.x      Transactional email
+  axios                 1.x      HTTP client
+  tailwind-merge        3.x      Tailwind class merging utility
+  react-icons           5.x      Icon library
+  lucide-react          1.x      Icon library
+  radix-ui              1.x      Headless UI primitives
+  class-variance-authority       Variant-based className utility
+
+Dev:
+  typescript            5.x
+  tailwindcss           4.x
+  drizzle-kit           0.31.x   Migration + studio CLI
+  eslint                9.x
+  tsx                   4.x      TypeScript execution for scripts
+
+================================================================================
+END OF DOCUMENTATION
+================================================================================
